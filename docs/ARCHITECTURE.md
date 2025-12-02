@@ -550,12 +550,12 @@ User Submits Report Form
 ┌─────────────────────────────────────────┐
 │ Mutation: createReport                  │
 │                                         │
-│ mutationFn: async (data) => {          │
-│   1. Save to IndexedDB                 │
-│      syncStatus: 'pending'             │
-│   2. Update Job status locally         │
-│   3. If online, attempt API call       │
-│   4. Update syncStatus based on result │
+│ mutationFn: async (data) => {           │
+│   1. Save to IndexedDB                  │
+│      syncStatus: 'pending'              │
+│   2. Update Job status locally          │
+│   3. If online, attempt API call        │
+│   4. Update syncStatus based on result  │
 │ }                                       │
 └─────────────────────────────────────────┘
     ↓
