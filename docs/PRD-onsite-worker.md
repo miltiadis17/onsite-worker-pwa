@@ -254,7 +254,7 @@ As a technician, I want to see whether I’m online or offline and how many repo
 
 ### 6.5. Offline-first and Local Storage
 
-**Storage:** IndexedDB (via Dexie or LocalForage).
+**Storage:** IndexedDB (via Dexie.js).
 
 **Requirements:**
 
@@ -368,6 +368,8 @@ Report {
   }[];
   photos: string[]; // links or local URI/base64 until sync
   syncStatus: 'pending' | 'synced' | 'failed';
+  retryCount: number; // for exponential backoff in sync retry logic
+  updatedAt: number; // timestamp for conflict resolution
 }
 ```
 #### Material
@@ -402,16 +404,37 @@ Master {
 ## 10. Architectural Decisions (High-Level)
 
 **Frontend:**
-- React + TypeScript (Next.js App Router is possible).
-- State management:
-  - Server state: React Query (TanStack Query).
-  - UI state: Zustand or React Context.
-- Offline layer:
-  - IndexedDB wrapped in `lib/offline/db.ts` and `lib/offline/reports.ts`.
-- PWA:
-  - manifest + service worker (next-pwa or custom configuration).
+- React 18+ with TypeScript 5+
+- Next.js 14+ (App Router)
 
-The directory structure will be documented separately in `Architecture.md`.
+**State Management:**
+- Server state: TanStack Query v5 (React Query)
+- Client/UI state: Zustand 4+
+
+**Styling:**
+- Tailwind CSS 3+
+- shadcn/ui components
+
+**Forms & Validation:**
+- React Hook Form 7+
+- Zod 3+ schema validation
+
+**Offline Layer:**
+- IndexedDB via Dexie.js 3+
+- Custom sync orchestrator in `lib/offline/sync.ts`
+
+**API Communication:**
+- Axios 1+ with interceptors
+
+**PWA:**
+- @ducanh2912/next-pwa for Service Worker
+- Web App Manifest
+
+**Development Tools:**
+- ESLint, Prettier, TypeScript
+- Husky for git hooks
+
+The detailed architecture with rationale and code examples is documented in `docs/ARCHITECTURE.md`.
 
 ## 11. Success Metrics
 
