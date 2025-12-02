@@ -326,7 +326,7 @@ Comprehensive documentation is available in the `/docs` directory:
 
 - **[Product Requirements Document (PRD)](docs/PRD-onsite-worker.md)** - Complete product specification, user stories, and functional requirements
 - **[Architecture Documentation (EN)](docs/ARCHITECTURE.md)** - Detailed technical architecture, design decisions, and code examples
-- **[Architecture Documentation (RU)](docs/ARCHITECTURE-RU.md)** - Russian translation of architecture docs
+- **[Architecture Documentation (RU)](docs/RU/ARCHITECTURE-RU.md)** - Russian translation of architecture docs
 
 ### Quick Links
 - [Why these technology choices?](docs/ARCHITECTURE.md#architecture-decisions--rationale)
@@ -435,7 +435,7 @@ Found a bug or have a suggestion?
 
 ## 📄 License
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** - see the [LICENSE(TODO: add license)](LICENSE) file for details.
 
 ---
 
@@ -443,9 +443,9 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 
 **Miltiadis Kurdzidis**
 
-- Portfolio: [Your Portfolio](https://your-portfolio.com)
-- GitHub: [@your-username](https://github.com/your-username)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/your-profile)
+- Portfolio: [#TODO: add portfolio](https://github.com/miltiadis17/)
+- GitHub: [@miltiadis17](https://github.com/miltiadis17/)
+- LinkedIn: [#TODO: add LinkedIn](https://github.com/miltiadis17/)
 
 ---
 
