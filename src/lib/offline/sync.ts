@@ -11,6 +11,8 @@ import { Report } from '@/types/report'
 export const SYNC_CONFIG = {
   MAX_RETRIES: 5,
   BASE_DELAY: 1000, // 1 second
+  MAX_DELAY: 60000, // 60 seconds (cap for exponential backoff)
+  JITTER_FACTOR: 0.1, // Add 10% random jitter to prevent thundering herd
 } as const
 
 /**
@@ -35,13 +37,24 @@ export interface SyncOperationResult {
 }
 
 /**
- * Calculate exponential backoff delay
- * Formula: BASE_DELAY * 2^retryCount
+ * Calculate exponential backoff delay with jitter
+ * Formula: min(MAX_DELAY, BASE_DELAY * 2^retryCount) * (1 ± JITTER_FACTOR)
+ * Jitter helps prevent thundering herd problem
  * @param retryCount - Number of previous retry attempts
  * @returns Delay in milliseconds
  */
 export function calculateBackoffDelay(retryCount: number): number {
-  return SYNC_CONFIG.BASE_DELAY * Math.pow(2, retryCount)
+  // Calculate base exponential delay
+  const exponentialDelay = SYNC_CONFIG.BASE_DELAY * Math.pow(2, retryCount)
+
+  // Cap at maximum delay
+  const cappedDelay = Math.min(exponentialDelay, SYNC_CONFIG.MAX_DELAY)
+
+  // Add random jitter (±10%)
+  const jitter = cappedDelay * SYNC_CONFIG.JITTER_FACTOR
+  const randomJitter = Math.random() * jitter * 2 - jitter
+
+  return Math.round(cappedDelay + randomJitter)
 }
 
 /**
@@ -63,51 +76,88 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Sync a single report to the server
- * This is a placeholder that should be replaced with actual API call
+ * Sync a single report to the server with conflict resolution
+ * Implements last-write-wins strategy for conflict resolution
  * @param report - Report to sync
  * @returns Promise with sync result
  */
 async function syncReportToServer(report: Report): Promise<SyncResult> {
   try {
-    // TODO: Replace with actual API call using axios
-    // Example:
-    // const response = await axios.post('/api/reports', {
-    //   jobId: report.jobId,
-    //   masterId: report.masterId,
-    //   description: report.description,
-    //   materialsUsed: report.materialsUsed,
-    //   photos: report.photos,
-    // });
+    // Prepare payload with timestamp for conflict resolution
+    const payload = {
+      id: report.id,
+      jobId: report.jobId,
+      masterId: report.masterId,
+      description: report.description,
+      materialsUsed: report.materialsUsed,
+      photos: report.photos,
+      createdAt: report.createdAt,
+      updatedAt: new Date().toISOString(), // Last-write timestamp
+    }
 
-    // For now, simulate API call
-    await sleep(100)
+    // Make API call
+    const response = await fetch('/api/reports', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    })
 
-    // Simulate 80% success rate for testing
-    const success = Math.random() > 0.2
-
-    if (success) {
-      await updateReportSyncStatus(report.id, 'synced')
-      return {
-        reportId: report.id,
-        success: true,
-        retryCount: report.retryCount,
+    if (!response.ok) {
+      // Handle specific HTTP errors
+      if (response.status === 409) {
+        // Conflict detected - server has newer version
+        // With last-write-wins, we still try to overwrite
+        console.warn(
+          `Conflict detected for report ${report.id}, applying last-write-wins`
+        )
+        // In MVP, we accept the conflict and mark as synced
+        // In production, you might want to merge or show UI
+      } else if (response.status >= 500) {
+        // Server error - should retry
+        throw new Error(`Server error: ${response.status}`)
+      } else if (response.status >= 400) {
+        // Client error - don't retry
+        throw new Error(`Client error: ${response.status}`)
       }
-    } else {
-      throw new Error('Simulated API failure')
+    }
+
+    const data = await response.json()
+
+    // Update local record with server response (including server timestamp)
+    await updateReportSyncStatus(report.id, 'synced', {
+      serverUpdatedAt: data.updatedAt,
+      serverId: data.id,
+    })
+
+    return {
+      reportId: report.id,
+      success: true,
+      retryCount: report.retryCount,
     }
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error'
 
-    // Update sync status to failed and increment retry count
-    await updateReportSyncStatus(report.id, 'failed')
+    console.error(
+      `Failed to sync report ${report.id} (attempt ${report.retryCount + 1}/${SYNC_CONFIG.MAX_RETRIES}):`,
+      errorMessage
+    )
+
+    // Increment retry count and update status
+    const newRetryCount = report.retryCount + 1
+    await updateReportSyncStatus(report.id, 'failed', {
+      retryCount: newRetryCount,
+      lastError: errorMessage,
+      lastAttemptAt: new Date().toISOString(),
+    })
 
     return {
       reportId: report.id,
       success: false,
       error: errorMessage,
-      retryCount: report.retryCount,
+      retryCount: newRetryCount,
     }
   }
 }
@@ -274,8 +324,37 @@ export async function syncIfOnline(): Promise<SyncOperationResult | null> {
 }
 
 /**
+ * Register Background Sync for offline data synchronization
+ * Uses Background Sync API when available, falls back to manual sync
+ * @returns Promise that resolves when sync is registered
+ */
+export async function registerBackgroundSync(): Promise<void> {
+  // Check if service worker and background sync are supported
+  if (
+    typeof window === 'undefined' ||
+    !('serviceWorker' in navigator) ||
+    !('sync' in ServiceWorkerRegistration.prototype)
+  ) {
+    console.log('Background Sync not supported, using fallback')
+    return
+  }
+
+  try {
+    const registration = await navigator.serviceWorker.ready
+
+    // Register a sync event
+    await registration.sync.register('sync-reports')
+    console.log('Background sync registered successfully')
+  } catch (error) {
+    console.error('Failed to register background sync:', error)
+    // Fall back to manual sync
+    await syncIfOnline()
+  }
+}
+
+/**
  * Setup automatic sync on network reconnection
- * Registers event listener for online event
+ * Registers event listener for online event and uses Background Sync API when available
  * @param callback - Optional callback to execute after sync
  */
 export function setupAutoSync(
@@ -283,22 +362,56 @@ export function setupAutoSync(
 ): () => void {
   const handleOnline = async () => {
     console.log('Network connection restored, triggering sync')
+
+    // Dispatch custom event for UI updates
+    window.dispatchEvent(new Event('app-online'))
+
     try {
-      const result = await syncPendingReports()
-      callback?.(result)
+      // Try to use Background Sync API first
+      if (
+        'serviceWorker' in navigator &&
+        'sync' in ServiceWorkerRegistration.prototype
+      ) {
+        await registerBackgroundSync()
+      } else {
+        // Fall back to immediate sync
+        const result = await syncPendingReports()
+        callback?.(result)
+      }
     } catch (error) {
       console.error('Auto-sync failed:', error)
     }
   }
 
+  const handleOffline = () => {
+    console.log('Network connection lost')
+    window.dispatchEvent(new Event('app-offline'))
+  }
+
   if (typeof window !== 'undefined') {
     window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
 
     // Return cleanup function
     return () => {
       window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
     }
   }
 
   return () => {}
+}
+
+/**
+ * Manually trigger sync (useful for testing or manual sync button)
+ * @returns Promise with sync operation results
+ */
+export async function triggerManualSync(): Promise<SyncOperationResult | null> {
+  if (!isOnline()) {
+    console.warn('Cannot sync while offline')
+    return null
+  }
+
+  console.log('Manual sync triggered')
+  return syncPendingReports()
 }

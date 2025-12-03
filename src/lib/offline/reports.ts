@@ -139,16 +139,27 @@ export async function getReportsToSync(): Promise<Report[]> {
 }
 
 /**
- * Update report sync status
+ * Metadata for sync status updates
+ */
+export interface SyncMetadata {
+  retryCount?: number
+  lastError?: string
+  lastAttemptAt?: string
+  serverUpdatedAt?: string
+  serverId?: string
+}
+
+/**
+ * Update report sync status with optional metadata
  * @param id - Report ID
  * @param syncStatus - New sync status
- * @param retryCount - Optional retry count (defaults to current + 1 for failed)
+ * @param metadata - Optional metadata for conflict resolution and retry tracking
  * @returns Promise with the updated report or undefined if not found
  */
 export async function updateReportSyncStatus(
   id: string,
   syncStatus: SyncStatus,
-  retryCount?: number
+  metadata?: SyncMetadata
 ): Promise<Report | undefined> {
   try {
     const report = await db.reports.get(id)
@@ -160,12 +171,19 @@ export async function updateReportSyncStatus(
       ...report,
       syncStatus,
       retryCount:
-        retryCount !== undefined
-          ? retryCount
+        metadata?.retryCount !== undefined
+          ? metadata.retryCount
           : syncStatus === 'failed'
             ? report.retryCount + 1
             : report.retryCount,
       updatedAt: Date.now(),
+      // Add conflict resolution metadata
+      ...(metadata?.lastError && { lastError: metadata.lastError }),
+      ...(metadata?.lastAttemptAt && { lastAttemptAt: metadata.lastAttemptAt }),
+      ...(metadata?.serverUpdatedAt && {
+        serverUpdatedAt: metadata.serverUpdatedAt,
+      }),
+      ...(metadata?.serverId && { serverId: metadata.serverId }),
     }
 
     await db.reports.put(updatedReport)
