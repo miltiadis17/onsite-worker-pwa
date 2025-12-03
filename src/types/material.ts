@@ -1,5 +1,5 @@
 export interface Material {
-  id: string;
-  name: string;
-  unit: string;
+  id: string
+  name: string
+  unit: string
 }

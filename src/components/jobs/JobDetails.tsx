@@ -1,8 +1,8 @@
-'use client';
+'use client'
 
-import { useJob, useUpdateJobStatus } from '@/hooks/useJobs';
-import { useReportsByJob } from '@/hooks/useReports';
-import { useUIStore } from '@/store/uiStore';
+import { useJob, useUpdateJobStatus } from '@/hooks/useJobs'
+import { useReportsByJob } from '@/hooks/useReports'
+import { useUIStore } from '@/store/uiStore'
 import {
   Card,
   CardHeader,
@@ -12,44 +12,44 @@ import {
   Button,
   Skeleton,
   Badge,
-} from '@/components/ui';
-import { JobStatusBadge } from './JobStatusBadge';
-import { format } from 'date-fns';
-import { ru } from 'date-fns/locale';
-import { useRouter } from 'next/navigation';
+} from '@/components/ui'
+import { JobStatusBadge } from './JobStatusBadge'
+import { format } from 'date-fns'
+import { ru } from 'date-fns/locale'
+import { useRouter } from 'next/navigation'
 
 interface JobDetailsProps {
-  jobId: string;
+  jobId: string
 }
 
 export function JobDetails({ jobId }: JobDetailsProps) {
-  const router = useRouter();
-  const addToast = useUIStore((state) => state.addToast);
+  const router = useRouter()
+  const addToast = useUIStore(state => state.addToast)
 
-  const { data: job, isLoading: jobLoading, error: jobError } = useJob(jobId);
-  const { data: reports, isLoading: reportsLoading } = useReportsByJob(jobId);
-  const updateStatus = useUpdateJobStatus();
+  const { data: job, isLoading: jobLoading, error: jobError } = useJob(jobId)
+  const { data: reports, isLoading: reportsLoading } = useReportsByJob(jobId)
+  const updateStatus = useUpdateJobStatus()
 
   const handleStartWork = async () => {
-    if (!job) return;
+    if (!job) return
     try {
       await updateStatus.mutateAsync({
         jobId: job.id,
         status: 'in_progress',
-      });
-      addToast('success', 'Работа начата');
+      })
+      addToast('success', 'Работа начата')
     } catch (error) {
-      addToast('error', 'Не удалось начать работу');
+      addToast('error', 'Не удалось начать работу')
     }
-  };
+  }
 
   const handleCreateReport = () => {
-    router.push(`/jobs/${jobId}/report`);
-  };
+    router.push(`/jobs/${jobId}/report`)
+  }
 
   const handleBack = () => {
-    router.back();
-  };
+    router.back()
+  }
 
   // Loading state
   if (jobLoading) {
@@ -66,7 +66,7 @@ export function JobDetails({ jobId }: JobDetailsProps) {
           </CardContent>
         </Card>
       </div>
-    );
+    )
   }
 
   // Error state
@@ -76,18 +76,22 @@ export function JobDetails({ jobId }: JobDetailsProps) {
         <CardContent className="p-6">
           <div className="text-center text-red-600">
             <p className="font-semibold">Ошибка загрузки заявки</p>
-            <p className="text-sm mt-1">{jobError?.message || 'Заявка не найдена'}</p>
+            <p className="text-sm mt-1">
+              {jobError?.message || 'Заявка не найдена'}
+            </p>
             <Button variant="outline" onClick={handleBack} className="mt-4">
               Назад
             </Button>
           </div>
         </CardContent>
       </Card>
-    );
+    )
   }
 
-  const scheduledDate = new Date(job.scheduledAt);
-  const formattedDate = format(scheduledDate, 'd MMMM yyyy, HH:mm', { locale: ru });
+  const scheduledDate = new Date(job.scheduledAt)
+  const formattedDate = format(scheduledDate, 'd MMMM yyyy, HH:mm', {
+    locale: ru,
+  })
 
   return (
     <div className="space-y-4">
@@ -205,22 +209,26 @@ export function JobDetails({ jobId }: JobDetailsProps) {
         <CardContent>
           {reportsLoading ? (
             <div className="space-y-3">
-              {[1, 2].map((i) => (
+              {[1, 2].map(i => (
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
             </div>
           ) : reports && reports.length > 0 ? (
             <div className="space-y-3">
-              {reports.map((report) => (
+              {reports.map(report => (
                 <div
                   key={report.id}
                   className="flex items-center justify-between p-3 border rounded-lg"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">
-                      {format(new Date(report.createdAt), 'd MMMM yyyy, HH:mm', {
-                        locale: ru,
-                      })}
+                      {format(
+                        new Date(report.createdAt),
+                        'd MMMM yyyy, HH:mm',
+                        {
+                          locale: ru,
+                        }
+                      )}
                     </p>
                     <p className="text-xs text-gray-500 truncate">
                       {report.description}
@@ -231,15 +239,15 @@ export function JobDetails({ jobId }: JobDetailsProps) {
                       report.syncStatus === 'synced'
                         ? 'success'
                         : report.syncStatus === 'failed'
-                        ? 'destructive'
-                        : 'warning'
+                          ? 'destructive'
+                          : 'warning'
                     }
                   >
                     {report.syncStatus === 'synced'
                       ? 'Синхронизирован'
                       : report.syncStatus === 'failed'
-                      ? 'Ошибка'
-                      : 'В очереди'}
+                        ? 'Ошибка'
+                        : 'В очереди'}
                   </Badge>
                 </div>
               ))}
@@ -262,5 +270,5 @@ export function JobDetails({ jobId }: JobDetailsProps) {
         </CardContent>
       </Card>
     </div>
-  );
+  )
 }

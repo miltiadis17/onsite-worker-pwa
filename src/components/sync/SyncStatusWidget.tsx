@@ -1,27 +1,27 @@
-'use client';
+'use client'
 
-import { useSync, useSyncStatus } from '@/hooks/useSync';
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import { Card, CardContent, Button, Badge } from '@/components/ui';
-import { OnlineIndicator } from './OnlineIndicator';
+import { useSync, useSyncStatus } from '@/hooks/useSync'
+import { useOnlineStatus } from '@/hooks/useOnlineStatus'
+import { Card, CardContent, Button, Badge } from '@/components/ui'
+import { OnlineIndicator } from './OnlineIndicator'
 
 interface SyncStatusWidgetProps {
-  compact?: boolean;
-  showDetails?: boolean;
+  compact?: boolean
+  showDetails?: boolean
 }
 
 export function SyncStatusWidget({
   compact = false,
   showDetails = true,
 }: SyncStatusWidgetProps) {
-  const isOnline = useOnlineStatus();
-  const { sync } = useSync();
-  const { isSyncing, pendingCount, lastSyncAt } = useSyncStatus();
+  const isOnline = useOnlineStatus()
+  const { sync } = useSync()
+  const { isSyncing, pendingCount, lastSyncAt } = useSyncStatus()
 
   const handleSync = () => {
-    if (!isOnline) return;
-    sync();
-  };
+    if (!isOnline) return
+    sync()
+  }
 
   if (compact) {
     return (
@@ -58,7 +58,7 @@ export function SyncStatusWidget({
           </>
         )}
       </div>
-    );
+    )
   }
 
   return (
@@ -119,8 +119,8 @@ export function SyncStatusWidget({
                     {pendingCount === 1
                       ? 'отчёт'
                       : pendingCount < 5
-                      ? 'отчёта'
-                      : 'отчётов'}
+                        ? 'отчёта'
+                        : 'отчётов'}
                   </span>
                 </div>
               ) : (
@@ -218,5 +218,5 @@ export function SyncStatusWidget({
         </div>
       </CardContent>
     </Card>
-  );
+  )
 }

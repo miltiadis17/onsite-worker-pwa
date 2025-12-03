@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 /**
  * Validation schema for updating job status
@@ -6,12 +6,12 @@ import { z } from 'zod';
  */
 export const jobStatusUpdateSchema = z.object({
   status: z.enum(['new', 'in_progress', 'completed']),
-});
+})
 
 /**
  * Type inference from job status update schema
  */
-export type JobStatusUpdateData = z.infer<typeof jobStatusUpdateSchema>;
+export type JobStatusUpdateData = z.infer<typeof jobStatusUpdateSchema>
 
 /**
  * Validation schema for the complete Job object
@@ -28,9 +28,9 @@ export const jobSchema = z.object({
   status: z.enum(['new', 'in_progress', 'completed']),
   masterId: z.string(),
   updatedAt: z.number(),
-});
+})
 
 /**
  * Type inference from the job schema
  */
-export type JobValidated = z.infer<typeof jobSchema>;
+export type JobValidated = z.infer<typeof jobSchema>

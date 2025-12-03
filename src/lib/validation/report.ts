@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 /**
  * Validation schema for material usage in a report
@@ -6,7 +6,7 @@ import { z } from 'zod';
 export const materialUsedSchema = z.object({
   materialId: z.string().min(1, 'Material must be selected'),
   quantity: z.number().positive('Quantity must be greater than 0'),
-});
+})
 
 /**
  * Validation schema for creating/editing a report
@@ -25,12 +25,12 @@ export const reportFormSchema = z.object({
     .array(z.string().url('Each photo must be a valid URL'))
     .max(5, 'Maximum 5 photos allowed')
     .default([]),
-});
+})
 
 /**
  * Type inference from the report form schema
  */
-export type ReportFormData = z.infer<typeof reportFormSchema>;
+export type ReportFormData = z.infer<typeof reportFormSchema>
 
 /**
  * Validation schema for the complete Report object
@@ -47,9 +47,9 @@ export const reportSchema = z.object({
   syncStatus: z.enum(['pending', 'synced', 'failed']),
   retryCount: z.number().int().min(0),
   updatedAt: z.number(),
-});
+})
 
 /**
  * Type inference from the report schema
  */
-export type ReportValidated = z.infer<typeof reportSchema>;
+export type ReportValidated = z.infer<typeof reportSchema>

@@ -1,5 +1,5 @@
-import { db } from './db';
-import { Material } from '@/types/material';
+import { db } from './db'
+import { Material } from '@/types/material'
 
 /**
  * Cache materials catalog from API to IndexedDB
@@ -8,11 +8,11 @@ import { Material } from '@/types/material';
  */
 export async function cacheMaterials(materials: Material[]): Promise<number> {
   try {
-    await db.materials.bulkPut(materials);
-    return materials.length;
+    await db.materials.bulkPut(materials)
+    return materials.length
   } catch (error) {
-    console.error('Error caching materials:', error);
-    throw new Error('Failed to cache materials');
+    console.error('Error caching materials:', error)
+    throw new Error('Failed to cache materials')
   }
 }
 
@@ -22,10 +22,10 @@ export async function cacheMaterials(materials: Material[]): Promise<number> {
  */
 export async function getCachedMaterials(): Promise<Material[]> {
   try {
-    return await db.materials.toArray();
+    return await db.materials.toArray()
   } catch (error) {
-    console.error('Error fetching cached materials:', error);
-    throw new Error('Failed to fetch cached materials');
+    console.error('Error fetching cached materials:', error)
+    throw new Error('Failed to fetch cached materials')
   }
 }
 
@@ -38,10 +38,10 @@ export async function getCachedMaterialById(
   id: string
 ): Promise<Material | undefined> {
   try {
-    return await db.materials.get(id);
+    return await db.materials.get(id)
   } catch (error) {
-    console.error(`Error fetching material ${id}:`, error);
-    throw new Error('Failed to fetch material');
+    console.error(`Error fetching material ${id}:`, error)
+    throw new Error('Failed to fetch material')
   }
 }
 
@@ -50,15 +50,17 @@ export async function getCachedMaterialById(
  * @param query - Search query string
  * @returns Promise with array of matching materials
  */
-export async function searchMaterialsByName(query: string): Promise<Material[]> {
+export async function searchMaterialsByName(
+  query: string
+): Promise<Material[]> {
   try {
-    const lowerQuery = query.toLowerCase();
+    const lowerQuery = query.toLowerCase()
     return await db.materials
-      .filter((material) => material.name.toLowerCase().includes(lowerQuery))
-      .toArray();
+      .filter(material => material.name.toLowerCase().includes(lowerQuery))
+      .toArray()
   } catch (error) {
-    console.error('Error searching materials:', error);
-    throw new Error('Failed to search materials');
+    console.error('Error searching materials:', error)
+    throw new Error('Failed to search materials')
   }
 }
 
@@ -70,12 +72,12 @@ export async function searchMaterialsByName(query: string): Promise<Material[]> 
  */
 export async function getMaterialsByIds(ids: string[]): Promise<Material[]> {
   try {
-    return await db.materials.bulkGet(ids).then((results) =>
-      results.filter((m): m is Material => m !== undefined)
-    );
+    return await db.materials
+      .bulkGet(ids)
+      .then(results => results.filter((m): m is Material => m !== undefined))
   } catch (error) {
-    console.error('Error fetching materials by IDs:', error);
-    throw new Error('Failed to fetch materials by IDs');
+    console.error('Error fetching materials by IDs:', error)
+    throw new Error('Failed to fetch materials by IDs')
   }
 }
 
@@ -86,10 +88,10 @@ export async function getMaterialsByIds(ids: string[]): Promise<Material[]> {
  */
 export async function addMaterial(material: Material): Promise<void> {
   try {
-    await db.materials.put(material);
+    await db.materials.put(material)
   } catch (error) {
-    console.error('Error adding material:', error);
-    throw new Error('Failed to add material');
+    console.error('Error adding material:', error)
+    throw new Error('Failed to add material')
   }
 }
 
@@ -104,21 +106,21 @@ export async function updateMaterial(
   updates: Partial<Omit<Material, 'id'>>
 ): Promise<Material | undefined> {
   try {
-    const material = await db.materials.get(id);
+    const material = await db.materials.get(id)
     if (!material) {
-      return undefined;
+      return undefined
     }
 
     const updatedMaterial: Material = {
       ...material,
       ...updates,
-    };
+    }
 
-    await db.materials.put(updatedMaterial);
-    return updatedMaterial;
+    await db.materials.put(updatedMaterial)
+    return updatedMaterial
   } catch (error) {
-    console.error(`Error updating material ${id}:`, error);
-    throw new Error('Failed to update material');
+    console.error(`Error updating material ${id}:`, error)
+    throw new Error('Failed to update material')
   }
 }
 
@@ -129,10 +131,10 @@ export async function updateMaterial(
  */
 export async function deleteMaterial(id: string): Promise<void> {
   try {
-    await db.materials.delete(id);
+    await db.materials.delete(id)
   } catch (error) {
-    console.error(`Error deleting material ${id}:`, error);
-    throw new Error('Failed to delete material');
+    console.error(`Error deleting material ${id}:`, error)
+    throw new Error('Failed to delete material')
   }
 }
 
@@ -142,10 +144,10 @@ export async function deleteMaterial(id: string): Promise<void> {
  */
 export async function clearMaterialsCache(): Promise<void> {
   try {
-    await db.materials.clear();
+    await db.materials.clear()
   } catch (error) {
-    console.error('Error clearing materials cache:', error);
-    throw new Error('Failed to clear materials cache');
+    console.error('Error clearing materials cache:', error)
+    throw new Error('Failed to clear materials cache')
   }
 }
 
@@ -155,10 +157,10 @@ export async function clearMaterialsCache(): Promise<void> {
  */
 export async function getMaterialsCount(): Promise<number> {
   try {
-    return await db.materials.count();
+    return await db.materials.count()
   } catch (error) {
-    console.error('Error counting materials:', error);
-    throw new Error('Failed to count materials');
+    console.error('Error counting materials:', error)
+    throw new Error('Failed to count materials')
   }
 }
 
@@ -168,10 +170,10 @@ export async function getMaterialsCount(): Promise<number> {
  */
 export async function hasCachedMaterials(): Promise<boolean> {
   try {
-    const count = await db.materials.count();
-    return count > 0;
+    const count = await db.materials.count()
+    return count > 0
   } catch (error) {
-    console.error('Error checking cached materials:', error);
-    return false;
+    console.error('Error checking cached materials:', error)
+    return false
   }
 }

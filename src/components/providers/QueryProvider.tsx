@@ -1,8 +1,8 @@
-'use client';
+'use client'
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { useState, type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { useState, type ReactNode } from 'react'
 
 /**
  * QueryProvider
@@ -12,7 +12,7 @@ import { useState, type ReactNode } from 'react';
  */
 
 interface QueryProviderProps {
-  children: ReactNode;
+  children: ReactNode
 }
 
 export function QueryProvider({ children }: QueryProviderProps) {
@@ -38,14 +38,14 @@ export function QueryProvider({ children }: QueryProviderProps) {
             retry: (failureCount, error: any) => {
               // Don't retry on 404
               if (error?.response?.status === 404) {
-                return false;
+                return false
               }
               // Retry up to 3 times for other errors
-              return failureCount < 3;
+              return failureCount < 3
             },
 
             // Exponential backoff for retries
-            retryDelay: (attemptIndex) =>
+            retryDelay: attemptIndex =>
               Math.min(1000 * 2 ** attemptIndex, 30000),
 
             // Don't throw errors in render
@@ -55,11 +55,14 @@ export function QueryProvider({ children }: QueryProviderProps) {
             // Retry mutations on failure
             retry: (failureCount, error: any) => {
               // Don't retry on client errors (4xx)
-              if (error?.response?.status >= 400 && error?.response?.status < 500) {
-                return false;
+              if (
+                error?.response?.status >= 400 &&
+                error?.response?.status < 500
+              ) {
+                return false
               }
               // Retry up to 2 times for server errors
-              return failureCount < 2;
+              return failureCount < 2
             },
 
             // Don't throw errors in render
@@ -67,20 +70,17 @@ export function QueryProvider({ children }: QueryProviderProps) {
           },
         },
       })
-  );
+  )
 
   return (
     <QueryClientProvider client={queryClient}>
       {children}
       {/* React Query Devtools - only in development */}
       {process.env.NODE_ENV === 'development' && (
-        <ReactQueryDevtools
-          initialIsOpen={false}
-          position="bottom"
-        />
+        <ReactQueryDevtools initialIsOpen={false} position="bottom" />
       )}
     </QueryClientProvider>
-  );
+  )
 }
 
-export default QueryProvider;
+export default QueryProvider

@@ -9,7 +9,7 @@ export {
   useOnlineStatus,
   useNetworkStatus,
   type NetworkStatus,
-} from './useOnlineStatus';
+} from './useOnlineStatus'
 
 // Jobs
 export {
@@ -18,7 +18,7 @@ export {
   useUpdateJobStatus,
   useJobsByStatus,
   useTodayJobs,
-} from './useJobs';
+} from './useJobs'
 
 // Reports
 export {
@@ -27,7 +27,7 @@ export {
   useCreateReport,
   usePendingReports,
   useReportStats,
-} from './useReports';
+} from './useReports'
 
 // Materials
 export {
@@ -37,7 +37,7 @@ export {
   useMaterialsLookup,
   useMaterialSearch,
   useMaterialsGrouped,
-} from './useMaterials';
+} from './useMaterials'
 
 // Sync
 export {
@@ -46,4 +46,4 @@ export {
   useSyncInterval,
   useSyncStatus,
   useRetryFailedReports,
-} from './useSync';
+} from './useSync'

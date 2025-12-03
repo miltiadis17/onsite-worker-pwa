@@ -1,5 +1,5 @@
-import { apiClient } from './client';
-import { Job, JobStatus } from '@/types/job';
+import { apiClient } from './client'
+import { Job, JobStatus } from '@/types/job'
 
 export const jobsApi = {
   /**
@@ -24,4 +24,4 @@ export const jobsApi = {
    */
   update: (id: string, data: Partial<Job>) =>
     apiClient.patch<Job>(`/jobs/${id}`, data),
-};
+}

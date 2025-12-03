@@ -1,10 +1,10 @@
-import { apiClient } from './client';
-import { Report } from '@/types/report';
+import { apiClient } from './client'
+import { Report } from '@/types/report'
 
 export type CreateReportPayload = Omit<
   Report,
   'id' | 'syncStatus' | 'retryCount' | 'updatedAt'
->;
+>
 
 export const reportsApi = {
   /**
@@ -29,4 +29,4 @@ export const reportsApi = {
    * Get a single report by ID
    */
   getById: (id: string) => apiClient.get<Report>(`/reports/${id}`),
-};
+}

@@ -1,19 +1,19 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useCallback } from 'react';
-import { db } from '@/lib/offline/db';
-import { reportsApi } from '@/lib/api';
-import { useSyncStore } from '@/store';
-import { useOnlineStatus } from './useOnlineStatus';
-import { showSuccessToast, showErrorToast, showInfoToast } from '@/store';
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useCallback } from 'react'
+import { db } from '@/lib/offline/db'
+import { reportsApi } from '@/lib/api'
+import { useSyncStore } from '@/store'
+import { useOnlineStatus } from './useOnlineStatus'
+import { showSuccessToast, showErrorToast, showInfoToast } from '@/store'
 
 /**
  * Sync Result Interface
  */
 
 interface SyncResult {
-  success: number;
-  failed: number;
-  total: number;
+  success: number
+  failed: number
+  total: number
 }
 
 /**
@@ -24,7 +24,7 @@ interface SyncResult {
  */
 
 async function syncPendingReports(): Promise<SyncResult> {
-  console.log('🔄 Starting sync of pending reports...');
+  console.log('🔄 Starting sync of pending reports...')
 
   // Get all pending and failed reports
   const pendingReports = await db.reports
@@ -32,17 +32,17 @@ async function syncPendingReports(): Promise<SyncResult> {
     .equals('pending')
     .or('syncStatus')
     .equals('failed')
-    .toArray();
+    .toArray()
 
   if (pendingReports.length === 0) {
-    console.log('✅ No reports to sync');
-    return { success: 0, failed: 0, total: 0 };
+    console.log('✅ No reports to sync')
+    return { success: 0, failed: 0, total: 0 }
   }
 
-  console.log(`📋 Found ${pendingReports.length} reports to sync`);
+  console.log(`📋 Found ${pendingReports.length} reports to sync`)
 
-  let successCount = 0;
-  let failedCount = 0;
+  let successCount = 0
+  let failedCount = 0
 
   for (const report of pendingReports) {
     try {
@@ -54,29 +54,29 @@ async function syncPendingReports(): Promise<SyncResult> {
         description: report.description,
         materialsUsed: report.materialsUsed,
         photos: report.photos,
-      });
+      })
 
       // Success - mark as synced
       await db.reports.update(report.id, {
         syncStatus: 'synced',
         retryCount: 0,
         updatedAt: Date.now(),
-      });
+      })
 
-      console.log(`✅ Report ${report.id} synced successfully`);
-      successCount++;
+      console.log(`✅ Report ${report.id} synced successfully`)
+      successCount++
     } catch (error) {
       // Failed - increment retry count
-      const newRetryCount = report.retryCount + 1;
+      const newRetryCount = report.retryCount + 1
 
       await db.reports.update(report.id, {
         syncStatus: 'failed',
         retryCount: newRetryCount,
         updatedAt: Date.now(),
-      });
+      })
 
-      console.error(`❌ Failed to sync report ${report.id}:`, error);
-      failedCount++;
+      console.error(`❌ Failed to sync report ${report.id}:`, error)
+      failedCount++
     }
   }
 
@@ -84,7 +84,7 @@ async function syncPendingReports(): Promise<SyncResult> {
     success: successCount,
     failed: failedCount,
     total: pendingReports.length,
-  };
+  }
 }
 
 /**
@@ -94,82 +94,82 @@ async function syncPendingReports(): Promise<SyncResult> {
  */
 
 export function useSync() {
-  const queryClient = useQueryClient();
-  const isOnline = useOnlineStatus();
+  const queryClient = useQueryClient()
+  const isOnline = useOnlineStatus()
 
-  const setSyncing = useSyncStore((state) => state.setSyncing);
-  const updateSyncStatus = useSyncStore((state) => state.updateSyncStatus);
+  const setSyncing = useSyncStore(state => state.setSyncing)
+  const updateSyncStatus = useSyncStore(state => state.updateSyncStatus)
 
   const syncMutation = useMutation({
     mutationFn: syncPendingReports,
 
     onMutate: () => {
-      setSyncing(true);
-      console.log('🔄 Sync started...');
+      setSyncing(true)
+      console.log('🔄 Sync started...')
     },
 
-    onSuccess: (result) => {
-      console.log('✅ Sync completed:', result);
+    onSuccess: result => {
+      console.log('✅ Sync completed:', result)
 
       // Update sync store
       updateSyncStatus({
         pendingCount: result.failed,
         lastSyncAt: new Date().toISOString(),
         lastSyncError: null,
-      });
+      })
 
       // Show appropriate toast
       if (result.success > 0 && result.failed === 0) {
-        showSuccessToast(`${result.success} reports synced successfully`);
+        showSuccessToast(`${result.success} reports synced successfully`)
       } else if (result.success > 0 && result.failed > 0) {
         showInfoToast(
           `${result.success} synced, ${result.failed} failed. Will retry later.`
-        );
+        )
       } else if (result.failed > 0) {
-        showErrorToast(`Failed to sync ${result.failed} reports`);
+        showErrorToast(`Failed to sync ${result.failed} reports`)
       }
 
       // Invalidate queries to refresh UI
-      queryClient.invalidateQueries({ queryKey: ['reports'] });
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['reports'] })
+      queryClient.invalidateQueries({ queryKey: ['jobs'] })
     },
 
-    onError: (error) => {
-      console.error('❌ Sync error:', error);
+    onError: error => {
+      console.error('❌ Sync error:', error)
 
       updateSyncStatus({
         lastSyncError: error instanceof Error ? error.message : 'Sync failed',
-      });
+      })
 
-      showErrorToast('Sync failed. Will retry automatically.');
+      showErrorToast('Sync failed. Will retry automatically.')
     },
 
     onSettled: () => {
-      setSyncing(false);
+      setSyncing(false)
     },
-  });
+  })
 
   // Manual sync trigger
   const triggerSync = useCallback(() => {
     if (!isOnline) {
-      showErrorToast('Cannot sync while offline');
-      return;
+      showErrorToast('Cannot sync while offline')
+      return
     }
 
     if (syncMutation.isPending) {
-      console.log('Sync already in progress');
-      return;
+      console.log('Sync already in progress')
+      return
     }
 
-    syncMutation.mutate();
-  }, [isOnline, syncMutation]);
+    syncMutation.mutate()
+  }, [isOnline, syncMutation])
 
   return {
     sync: triggerSync,
     isSyncing: syncMutation.isPending,
     lastResult: syncMutation.data,
     error: syncMutation.error,
-  };
+  }
 }
 
 /**
@@ -179,39 +179,43 @@ export function useSync() {
  * Should be used once in the app root.
  */
 
-export function useAutoSync() {
-  const { sync } = useSync();
-  const isOnline = useOnlineStatus();
+export function useAutoSync(enabled: boolean = true) {
+  const { sync } = useSync()
+  const isOnline = useOnlineStatus()
 
   useEffect(() => {
+    if (!enabled) return
+
     // Sync when coming online
     const handleOnline = () => {
-      console.log('📡 Back online - triggering auto-sync');
+      console.log('📡 Back online - triggering auto-sync')
       // Delay sync by 1 second to ensure connection is stable
       setTimeout(() => {
-        sync();
-      }, 1000);
-    };
+        sync()
+      }, 1000)
+    }
 
-    window.addEventListener('app-online', handleOnline);
+    window.addEventListener('app-online', handleOnline)
 
     return () => {
-      window.removeEventListener('app-online', handleOnline);
-    };
-  }, [sync]);
+      window.removeEventListener('app-online', handleOnline)
+    }
+  }, [sync, enabled])
 
   useEffect(() => {
+    if (!enabled) return
+
     // Also sync on initial mount if online
     if (isOnline) {
-      console.log('📡 Initial sync check...');
+      console.log('📡 Initial sync check...')
       // Delay to allow data to load
       setTimeout(() => {
-        sync();
-      }, 2000);
+        sync()
+      }, 2000)
     }
-  }, []); // Only on mount
+  }, [enabled]) // Only on mount or when enabled changes
 
-  return null;
+  return null
 }
 
 /**
@@ -222,24 +226,26 @@ export function useAutoSync() {
  */
 
 export function useSyncInterval(intervalMs: number = 5 * 60 * 1000) {
-  const { sync } = useSync();
-  const isOnline = useOnlineStatus();
-  const isSyncing = useSyncStore((state) => state.isSyncing);
+  const { sync } = useSync()
+  const isOnline = useOnlineStatus()
+  const isSyncing = useSyncStore(state => state.isSyncing)
 
   useEffect(() => {
+    // If intervalMs is 0 or negative, disable interval sync
+    if (intervalMs <= 0) return
     if (!isOnline || isSyncing) {
-      return;
+      return
     }
 
     const interval = setInterval(() => {
-      console.log('⏰ Periodic sync triggered');
-      sync();
-    }, intervalMs);
+      console.log('⏰ Periodic sync triggered')
+      sync()
+    }, intervalMs)
 
-    return () => clearInterval(interval);
-  }, [isOnline, isSyncing, sync, intervalMs]);
+    return () => clearInterval(interval)
+  }, [isOnline, isSyncing, sync, intervalMs])
 
-  return null;
+  return null
 }
 
 /**
@@ -249,11 +255,11 @@ export function useSyncInterval(intervalMs: number = 5 * 60 * 1000) {
  */
 
 export function useSyncStatus() {
-  const isSyncing = useSyncStore((state) => state.isSyncing);
-  const pendingCount = useSyncStore((state) => state.pendingCount);
-  const failedCount = useSyncStore((state) => state.failedCount);
-  const lastSyncAt = useSyncStore((state) => state.lastSyncAt);
-  const lastSyncError = useSyncStore((state) => state.lastSyncError);
+  const isSyncing = useSyncStore(state => state.isSyncing)
+  const pendingCount = useSyncStore(state => state.pendingCount)
+  const failedCount = useSyncStore(state => state.failedCount)
+  const lastSyncAt = useSyncStore(state => state.lastSyncAt)
+  const lastSyncError = useSyncStore(state => state.lastSyncError)
 
   return {
     isSyncing,
@@ -262,7 +268,7 @@ export function useSyncStatus() {
     lastSyncAt,
     lastSyncError,
     hasPending: pendingCount > 0 || failedCount > 0,
-  };
+  }
 }
 
 /**
@@ -272,21 +278,21 @@ export function useSyncStatus() {
  */
 
 export function useRetryFailedReports() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async () => {
       const failedReports = await db.reports
         .where('syncStatus')
         .equals('failed')
-        .toArray();
+        .toArray()
 
       if (failedReports.length === 0) {
-        return { success: 0, failed: 0, total: 0 };
+        return { success: 0, failed: 0, total: 0 }
       }
 
-      let successCount = 0;
-      let failedCount = 0;
+      let successCount = 0
+      let failedCount = 0
 
       for (const report of failedReports) {
         try {
@@ -297,29 +303,33 @@ export function useRetryFailedReports() {
             description: report.description,
             materialsUsed: report.materialsUsed,
             photos: report.photos,
-          });
+          })
 
           await db.reports.update(report.id, {
             syncStatus: 'synced',
             retryCount: 0,
             updatedAt: Date.now(),
-          });
+          })
 
-          successCount++;
+          successCount++
         } catch (error) {
-          failedCount++;
+          failedCount++
         }
       }
 
-      return { success: successCount, failed: failedCount, total: failedReports.length };
+      return {
+        success: successCount,
+        failed: failedCount,
+        total: failedReports.length,
+      }
     },
 
-    onSuccess: (result) => {
+    onSuccess: result => {
       if (result.success > 0) {
-        showSuccessToast(`Retried ${result.success} failed reports`);
+        showSuccessToast(`Retried ${result.success} failed reports`)
       }
 
-      queryClient.invalidateQueries({ queryKey: ['reports'] });
+      queryClient.invalidateQueries({ queryKey: ['reports'] })
     },
-  });
+  })
 }

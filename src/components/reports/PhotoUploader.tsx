@@ -1,14 +1,14 @@
-'use client';
+'use client'
 
-import { useRef, useState } from 'react';
-import { Button, Card, CardContent } from '@/components/ui';
-import Image from 'next/image';
+import { useRef, useState } from 'react'
+import { Button, Card, CardContent } from '@/components/ui'
+import Image from 'next/image'
 
 interface PhotoUploaderProps {
-  value: string[];
-  onChange: (photos: string[]) => void;
-  disabled?: boolean;
-  maxPhotos?: number;
+  value: string[]
+  onChange: (photos: string[]) => void
+  disabled?: boolean
+  maxPhotos?: number
 }
 
 export function PhotoUploader({
@@ -17,56 +17,56 @@ export function PhotoUploader({
   disabled,
   maxPhotos = 10,
 }: PhotoUploaderProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [isProcessing, setIsProcessing] = useState(false)
 
   const handleClick = () => {
-    fileInputRef.current?.click();
-  };
+    fileInputRef.current?.click()
+  }
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
 
-    setIsProcessing(true);
+    setIsProcessing(true)
 
     try {
       // Convert files to base64 strings
       const newPhotos = await Promise.all(
-        files.map((file) => {
+        files.map(file => {
           return new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
+            const reader = new FileReader()
             reader.onload = () => {
               if (typeof reader.result === 'string') {
-                resolve(reader.result);
+                resolve(reader.result)
               } else {
-                reject(new Error('Failed to read file'));
+                reject(new Error('Failed to read file'))
               }
-            };
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
+            }
+            reader.onerror = reject
+            reader.readAsDataURL(file)
+          })
         })
-      );
+      )
 
       // Add new photos to existing, respecting maxPhotos limit
-      const combined = [...value, ...newPhotos].slice(0, maxPhotos);
-      onChange(combined);
+      const combined = [...value, ...newPhotos].slice(0, maxPhotos)
+      onChange(combined)
     } catch (error) {
-      console.error('Error processing photos:', error);
+      console.error('Error processing photos:', error)
     } finally {
-      setIsProcessing(false);
+      setIsProcessing(false)
       if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+        fileInputRef.current.value = ''
       }
     }
-  };
+  }
 
   const handleRemove = (index: number) => {
-    onChange(value.filter((_, i) => i !== index));
-  };
+    onChange(value.filter((_, i) => i !== index))
+  }
 
-  const canAddMore = value.length < maxPhotos;
+  const canAddMore = value.length < maxPhotos
 
   return (
     <div className="space-y-4">
@@ -186,5 +186,5 @@ export function PhotoUploader({
         </div>
       )}
     </div>
-  );
+  )
 }

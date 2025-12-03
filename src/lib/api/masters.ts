@@ -1,5 +1,5 @@
-import { apiClient } from './client';
-import { Master } from '@/types/master';
+import { apiClient } from './client'
+import { Master } from '@/types/master'
 
 export const mastersApi = {
   /**
@@ -11,4 +11,4 @@ export const mastersApi = {
    * Get a single master by ID
    */
   getById: (id: string) => apiClient.get<Master>(`/masters/${id}`),
-};
+}

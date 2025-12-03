@@ -1,60 +1,60 @@
-'use client';
+'use client'
 
-import { useJobs, useUpdateJobStatus } from '@/hooks/useJobs';
-import { useAuthStore } from '@/store/authStore';
-import { useUIStore } from '@/store/uiStore';
-import { JobCard } from './JobCard';
-import { Card, CardContent, Skeleton } from '@/components/ui';
-import { useRouter } from 'next/navigation';
+import { useJobs, useUpdateJobStatus } from '@/hooks/useJobs'
+import { useAuthStore } from '@/store/authStore'
+import { useUIStore } from '@/store/uiStore'
+import { JobCard } from './JobCard'
+import { Card, CardContent, Skeleton } from '@/components/ui'
+import { useRouter } from 'next/navigation'
 
 interface JobListProps {
-  filter?: 'all' | 'new' | 'in_progress' | 'completed';
-  onJobClick?: (jobId: string) => void;
+  filter?: 'all' | 'new' | 'in_progress' | 'completed'
+  onJobClick?: (jobId: string) => void
 }
 
 export function JobList({ filter = 'all', onJobClick }: JobListProps) {
-  const router = useRouter();
-  const masterId = useAuthStore((state) => state.currentMaster?.id) || null;
-  const addToast = useUIStore((state) => state.addToast);
+  const router = useRouter()
+  const masterId = useAuthStore(state => state.currentMaster?.id) || null
+  const addToast = useUIStore(state => state.addToast)
 
-  const { data: jobs, isLoading, error } = useJobs(masterId);
-  const updateStatus = useUpdateJobStatus();
+  const { data: jobs, isLoading, error } = useJobs(masterId)
+  const updateStatus = useUpdateJobStatus()
 
-  const filteredJobs = jobs?.filter((job) => {
-    if (filter === 'all') return true;
-    return job.status === filter;
-  });
+  const filteredJobs = jobs?.filter(job => {
+    if (filter === 'all') return true
+    return job.status === filter
+  })
 
   const handleViewDetails = (jobId: string) => {
     if (onJobClick) {
-      onJobClick(jobId);
+      onJobClick(jobId)
     } else {
-      router.push(`/jobs/${jobId}`);
+      router.push(`/jobs/${jobId}`)
     }
-  };
+  }
 
   const handleStartWork = async (jobId: string) => {
     try {
       await updateStatus.mutateAsync({
         jobId,
         status: 'in_progress',
-      });
-      addToast('success', 'Работа начата');
+      })
+      addToast('success', 'Работа начата')
     } catch (error) {
-      addToast('error', 'Не удалось начать работу');
+      addToast('error', 'Не удалось начать работу')
     }
-  };
+  }
 
   const handleComplete = (jobId: string) => {
     // Navigate to report form
-    router.push(`/jobs/${jobId}/report`);
-  };
+    router.push(`/jobs/${jobId}/report`)
+  }
 
   // Loading state
   if (isLoading) {
     return (
       <div className="space-y-4">
-        {[1, 2, 3].map((i) => (
+        {[1, 2, 3].map(i => (
           <Card key={i}>
             <CardContent className="p-6">
               <div className="space-y-3">
@@ -70,7 +70,7 @@ export function JobList({ filter = 'all', onJobClick }: JobListProps) {
           </Card>
         ))}
       </div>
-    );
+    )
   }
 
   // Error state
@@ -84,7 +84,7 @@ export function JobList({ filter = 'all', onJobClick }: JobListProps) {
           </div>
         </CardContent>
       </Card>
-    );
+    )
   }
 
   // Empty state
@@ -123,13 +123,13 @@ export function JobList({ filter = 'all', onJobClick }: JobListProps) {
           </div>
         </CardContent>
       </Card>
-    );
+    )
   }
 
   // Jobs list
   return (
     <div className="space-y-4">
-      {filteredJobs.map((job) => (
+      {filteredJobs.map(job => (
         <JobCard
           key={job.id}
           job={job}
@@ -139,5 +139,5 @@ export function JobList({ filter = 'all', onJobClick }: JobListProps) {
         />
       ))}
     </div>
-  );
+  )
 }

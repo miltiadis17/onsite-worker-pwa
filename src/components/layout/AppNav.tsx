@@ -1,21 +1,21 @@
-'use client';
+'use client'
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils/cn';
-import { useSyncStatus } from '@/hooks/useSync';
-import { Badge } from '@/components/ui';
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { cn } from '@/lib/utils/cn'
+import { useSyncStatus } from '@/hooks/useSync'
+import { Badge } from '@/components/ui'
 
 interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-  badge?: number;
+  href: string
+  label: string
+  icon: React.ReactNode
+  badge?: number
 }
 
 export function AppNav() {
-  const pathname = usePathname();
-  const { pendingCount } = useSyncStatus();
+  const pathname = usePathname()
+  const { pendingCount } = useSyncStatus()
 
   const navItems: NavItem[] = [
     {
@@ -85,30 +85,28 @@ export function AppNav() {
         </svg>
       ),
     },
-  ];
+  ]
 
   const isActive = (href: string) => {
     if (href === '/jobs') {
-      return pathname === '/jobs' || pathname.startsWith('/jobs/');
+      return pathname === '/jobs' || pathname.startsWith('/jobs/')
     }
-    return pathname === href || pathname.startsWith(href + '/');
-  };
+    return pathname === href || pathname.startsWith(href + '/')
+  }
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white">
       <div className="container mx-auto">
         <div className="flex items-center justify-around">
-          {navItems.map((item) => {
-            const active = isActive(item.href);
+          {navItems.map(item => {
+            const active = isActive(item.href)
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
                   'relative flex flex-1 flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition-colors',
-                  active
-                    ? 'text-blue-600'
-                    : 'text-gray-600 hover:text-gray-900'
+                  active ? 'text-blue-600' : 'text-gray-600 hover:text-gray-900'
                 )}
               >
                 <div className="relative">
@@ -124,10 +122,10 @@ export function AppNav() {
                 </div>
                 <span>{item.label}</span>
               </Link>
-            );
+            )
           })}
         </div>
       </div>
     </nav>
-  );
+  )
 }

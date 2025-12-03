@@ -1,7 +1,7 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { useMaterials } from '@/hooks/useMaterials';
+import { useState } from 'react'
+import { useMaterials } from '@/hooks/useMaterials'
 import {
   Select,
   SelectContent,
@@ -14,44 +14,50 @@ import {
   CardContent,
   Badge,
   Skeleton,
-} from '@/components/ui';
-import type { Material } from '@/types/material';
+} from '@/components/ui'
+import type { Material } from '@/types/material'
 
 export interface SelectedMaterial {
-  materialId: string;
-  quantity: number;
+  materialId: string
+  quantity: number
 }
 
 interface MaterialsSelectorProps {
-  value: SelectedMaterial[];
-  onChange: (materials: SelectedMaterial[]) => void;
-  disabled?: boolean;
+  value: SelectedMaterial[]
+  onChange: (materials: SelectedMaterial[]) => void
+  disabled?: boolean
 }
 
-export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelectorProps) {
-  const { data: materials, isLoading } = useMaterials();
-  const [selectedMaterialId, setSelectedMaterialId] = useState<string>('');
-  const [quantity, setQuantity] = useState<string>('1');
+export function MaterialsSelector({
+  value,
+  onChange,
+  disabled,
+}: MaterialsSelectorProps) {
+  const { data: materials, isLoading } = useMaterials()
+  const [selectedMaterialId, setSelectedMaterialId] = useState<string>('')
+  const [quantity, setQuantity] = useState<string>('1')
 
   const getMaterial = (id: string): Material | undefined => {
-    return materials?.find((m) => m.id === id);
-  };
+    return materials?.find(m => m.id === id)
+  }
 
   const handleAdd = () => {
     if (!selectedMaterialId || !quantity || Number(quantity) <= 0) {
-      return;
+      return
     }
 
-    const existingIndex = value.findIndex((m) => m.materialId === selectedMaterialId);
+    const existingIndex = value.findIndex(
+      m => m.materialId === selectedMaterialId
+    )
 
     if (existingIndex >= 0) {
       // Update existing material
-      const updated = [...value];
+      const updated = [...value]
       updated[existingIndex] = {
         ...updated[existingIndex],
         quantity: updated[existingIndex].quantity + Number(quantity),
-      };
-      onChange(updated);
+      }
+      onChange(updated)
     } else {
       // Add new material
       onChange([
@@ -60,27 +66,27 @@ export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelect
           materialId: selectedMaterialId,
           quantity: Number(quantity),
         },
-      ]);
+      ])
     }
 
     // Reset form
-    setSelectedMaterialId('');
-    setQuantity('1');
-  };
+    setSelectedMaterialId('')
+    setQuantity('1')
+  }
 
   const handleRemove = (materialId: string) => {
-    onChange(value.filter((m) => m.materialId !== materialId));
-  };
+    onChange(value.filter(m => m.materialId !== materialId))
+  }
 
   const handleQuantityChange = (materialId: string, newQuantity: string) => {
-    const quantity = Number(newQuantity);
-    if (isNaN(quantity) || quantity <= 0) return;
+    const quantity = Number(newQuantity)
+    if (isNaN(quantity) || quantity <= 0) return
 
-    const updated = value.map((m) =>
+    const updated = value.map(m =>
       m.materialId === materialId ? { ...m, quantity } : m
-    );
-    onChange(updated);
-  };
+    )
+    onChange(updated)
+  }
 
   if (isLoading) {
     return (
@@ -88,12 +94,12 @@ export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelect
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
       </div>
-    );
+    )
   }
 
   const availableMaterials = materials?.filter(
-    (m) => !value.find((v) => v.materialId === m.id)
-  );
+    m => !value.find(v => v.materialId === m.id)
+  )
 
   return (
     <div className="space-y-4">
@@ -114,7 +120,7 @@ export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelect
                   <SelectValue placeholder="Выберите материал" />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableMaterials?.map((material) => (
+                  {availableMaterials?.map(material => (
                     <SelectItem key={material.id} value={material.id}>
                       {material.name} ({material.unit})
                     </SelectItem>
@@ -124,13 +130,15 @@ export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelect
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Количество</label>
+              <label className="text-sm font-medium mb-1.5 block">
+                Количество
+              </label>
               <Input
                 type="number"
                 min="0.01"
                 step="0.01"
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                onChange={e => setQuantity(e.target.value)}
                 disabled={disabled}
                 placeholder="Введите количество"
               />
@@ -155,16 +163,18 @@ export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelect
             Выбранные материалы ({value.length})
           </h3>
           <div className="space-y-2">
-            {value.map((item) => {
-              const material = getMaterial(item.materialId);
-              if (!material) return null;
+            {value.map(item => {
+              const material = getMaterial(item.materialId)
+              if (!material) return null
 
               return (
                 <Card key={item.materialId}>
                   <CardContent className="p-3">
                     <div className="flex items-center gap-3">
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{material.name}</p>
+                        <p className="text-sm font-medium truncate">
+                          {material.name}
+                        </p>
                         <p className="text-xs text-gray-500">{material.unit}</p>
                       </div>
 
@@ -174,8 +184,11 @@ export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelect
                           min="0.01"
                           step="0.01"
                           value={item.quantity}
-                          onChange={(e) =>
-                            handleQuantityChange(item.materialId, e.target.value)
+                          onChange={e =>
+                            handleQuantityChange(
+                              item.materialId,
+                              e.target.value
+                            )
                           }
                           disabled={disabled}
                           className="w-20 h-8 text-sm"
@@ -207,11 +220,11 @@ export function MaterialsSelector({ value, onChange, disabled }: MaterialsSelect
                     </div>
                   </CardContent>
                 </Card>
-              );
+              )
             })}
           </div>
         </div>
       )}
     </div>
-  );
+  )
 }

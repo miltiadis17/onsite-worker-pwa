@@ -5,7 +5,7 @@
  * or server-side code.
  */
 
-import { jobsApi, reportsApi, materialsApi, mastersApi } from './index';
+import { jobsApi, reportsApi, materialsApi, mastersApi } from './index'
 
 // ======================
 // Jobs API Examples
@@ -16,12 +16,12 @@ import { jobsApi, reportsApi, materialsApi, mastersApi } from './index';
  */
 export async function fetchMasterJobs(masterId: string) {
   try {
-    const { data: jobs } = await jobsApi.getAll(masterId);
-    console.log('Jobs:', jobs);
-    return jobs;
+    const { data: jobs } = await jobsApi.getAll(masterId)
+    console.log('Jobs:', jobs)
+    return jobs
   } catch (error) {
-    console.error('Failed to fetch jobs:', error);
-    throw error;
+    console.error('Failed to fetch jobs:', error)
+    throw error
   }
 }
 
@@ -30,12 +30,12 @@ export async function fetchMasterJobs(masterId: string) {
  */
 export async function fetchJobDetails(jobId: string) {
   try {
-    const { data: job } = await jobsApi.getById(jobId);
-    console.log('Job details:', job);
-    return job;
+    const { data: job } = await jobsApi.getById(jobId)
+    console.log('Job details:', job)
+    return job
   } catch (error) {
-    console.error('Failed to fetch job details:', error);
-    throw error;
+    console.error('Failed to fetch job details:', error)
+    throw error
   }
 }
 
@@ -47,12 +47,12 @@ export async function startJob(jobId: string) {
     const { data: updatedJob } = await jobsApi.updateStatus(
       jobId,
       'in_progress'
-    );
-    console.log('Job started:', updatedJob);
-    return updatedJob;
+    )
+    console.log('Job started:', updatedJob)
+    return updatedJob
   } catch (error) {
-    console.error('Failed to start job:', error);
-    throw error;
+    console.error('Failed to start job:', error)
+    throw error
   }
 }
 
@@ -64,12 +64,12 @@ export async function updateJobFields(jobId: string) {
     const { data: updatedJob } = await jobsApi.update(jobId, {
       status: 'completed',
       description: 'Updated description',
-    });
-    console.log('Job updated:', updatedJob);
-    return updatedJob;
+    })
+    console.log('Job updated:', updatedJob)
+    return updatedJob
   } catch (error) {
-    console.error('Failed to update job:', error);
-    throw error;
+    console.error('Failed to update job:', error)
+    throw error
   }
 }
 
@@ -93,12 +93,12 @@ export async function createJobReport(jobId: string, masterId: string) {
         { materialId: 'mat-7', quantity: 3 },
       ],
       photos: [],
-    });
-    console.log('Report created:', report);
-    return report;
+    })
+    console.log('Report created:', report)
+    return report
   } catch (error) {
-    console.error('Failed to create report:', error);
-    throw error;
+    console.error('Failed to create report:', error)
+    throw error
   }
 }
 
@@ -107,12 +107,12 @@ export async function createJobReport(jobId: string, masterId: string) {
  */
 export async function fetchJobReports(jobId: string) {
   try {
-    const { data: reports } = await reportsApi.getByJobId(jobId);
-    console.log('Job reports:', reports);
-    return reports;
+    const { data: reports } = await reportsApi.getByJobId(jobId)
+    console.log('Job reports:', reports)
+    return reports
   } catch (error) {
-    console.error('Failed to fetch job reports:', error);
-    throw error;
+    console.error('Failed to fetch job reports:', error)
+    throw error
   }
 }
 
@@ -121,12 +121,12 @@ export async function fetchJobReports(jobId: string) {
  */
 export async function fetchMasterReports(masterId: string) {
   try {
-    const { data: reports } = await reportsApi.getByMasterId(masterId);
-    console.log('Master reports:', reports);
-    return reports;
+    const { data: reports } = await reportsApi.getByMasterId(masterId)
+    console.log('Master reports:', reports)
+    return reports
   } catch (error) {
-    console.error('Failed to fetch master reports:', error);
-    throw error;
+    console.error('Failed to fetch master reports:', error)
+    throw error
   }
 }
 
@@ -135,12 +135,12 @@ export async function fetchMasterReports(masterId: string) {
  */
 export async function fetchReportDetails(reportId: string) {
   try {
-    const { data: report } = await reportsApi.getById(reportId);
-    console.log('Report details:', report);
-    return report;
+    const { data: report } = await reportsApi.getById(reportId)
+    console.log('Report details:', report)
+    return report
   } catch (error) {
-    console.error('Failed to fetch report details:', error);
-    throw error;
+    console.error('Failed to fetch report details:', error)
+    throw error
   }
 }
 
@@ -153,12 +153,12 @@ export async function fetchReportDetails(reportId: string) {
  */
 export async function fetchAllMaterials() {
   try {
-    const { data: materials } = await materialsApi.getAll();
-    console.log('Materials:', materials);
-    return materials;
+    const { data: materials } = await materialsApi.getAll()
+    console.log('Materials:', materials)
+    return materials
   } catch (error) {
-    console.error('Failed to fetch materials:', error);
-    throw error;
+    console.error('Failed to fetch materials:', error)
+    throw error
   }
 }
 
@@ -167,12 +167,12 @@ export async function fetchAllMaterials() {
  */
 export async function fetchMaterialDetails(materialId: string) {
   try {
-    const { data: material } = await materialsApi.getById(materialId);
-    console.log('Material details:', material);
-    return material;
+    const { data: material } = await materialsApi.getById(materialId)
+    console.log('Material details:', material)
+    return material
   } catch (error) {
-    console.error('Failed to fetch material details:', error);
-    throw error;
+    console.error('Failed to fetch material details:', error)
+    throw error
   }
 }
 
@@ -185,12 +185,12 @@ export async function fetchMaterialDetails(materialId: string) {
  */
 export async function fetchAllMasters() {
   try {
-    const { data: masters } = await mastersApi.getAll();
-    console.log('Masters:', masters);
-    return masters;
+    const { data: masters } = await mastersApi.getAll()
+    console.log('Masters:', masters)
+    return masters
   } catch (error) {
-    console.error('Failed to fetch masters:', error);
-    throw error;
+    console.error('Failed to fetch masters:', error)
+    throw error
   }
 }
 
@@ -199,12 +199,12 @@ export async function fetchAllMasters() {
  */
 export async function fetchMasterDetails(masterId: string) {
   try {
-    const { data: master } = await mastersApi.getById(masterId);
-    console.log('Master details:', master);
-    return master;
+    const { data: master } = await mastersApi.getById(masterId)
+    console.log('Master details:', master)
+    return master
   } catch (error) {
-    console.error('Failed to fetch master details:', error);
-    throw error;
+    console.error('Failed to fetch master details:', error)
+    throw error
   }
 }
 
@@ -343,8 +343,8 @@ export function CreateReportMutationExample() {
  */
 export async function robustFetchJob(jobId: string) {
   try {
-    const { data: job } = await jobsApi.getById(jobId);
-    return { success: true, data: job };
+    const { data: job } = await jobsApi.getById(jobId)
+    return { success: true, data: job }
   } catch (error: any) {
     // Handle Axios errors
     if (error.response) {
@@ -355,7 +355,7 @@ export async function robustFetchJob(jobId: string) {
           status: error.response.status,
           message: error.response.data?.error || 'Server error',
         },
-      };
+      }
     } else if (error.request) {
       // Request was made but no response (offline)
       return {
@@ -364,7 +364,7 @@ export async function robustFetchJob(jobId: string) {
           status: 0,
           message: 'Network error - you may be offline',
         },
-      };
+      }
     } else {
       // Something else happened
       return {
@@ -373,7 +373,7 @@ export async function robustFetchJob(jobId: string) {
           status: -1,
           message: error.message || 'Unknown error',
         },
-      };
+      }
     }
   }
 }

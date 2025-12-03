@@ -9,17 +9,17 @@ export {
   materialUsedSchema,
   type ReportFormData,
   type ReportValidated,
-} from './report';
+} from './report'
 
 export {
   jobStatusUpdateSchema,
   jobSchema,
   type JobStatusUpdateData,
   type JobValidated,
-} from './job';
+} from './job'
 
 export {
   materialSchema,
   materialsArraySchema,
   type MaterialValidated,
-} from './material';
+} from './material'

@@ -1,11 +1,11 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { reportsApi } from '@/lib/api';
-import { db } from '@/lib/offline/db';
-import { Report } from '@/types/report';
-import { useOnlineStatus } from './useOnlineStatus';
-import { showSuccessToast, showErrorToast } from '@/store';
-import { useSyncStore } from '@/store';
-import { v4 as uuidv4 } from 'uuid';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { reportsApi } from '@/lib/api'
+import { db } from '@/lib/offline/db'
+import { Report } from '@/types/report'
+import { useOnlineStatus } from './useOnlineStatus'
+import { showSuccessToast, showErrorToast } from '@/store'
+import { useSyncStore } from '@/store'
+import { v4 as uuidv4 } from 'uuid'
 
 /**
  * useReports Hook
@@ -14,46 +14,45 @@ import { v4 as uuidv4 } from 'uuid';
  */
 
 export function useReports(masterId: string | null) {
-  const isOnline = useOnlineStatus();
+  const isOnline = useOnlineStatus()
 
   return useQuery({
     queryKey: ['reports', masterId],
     queryFn: async () => {
       if (!masterId) {
-        return [];
+        return []
       }
 
       // Load from cache first
       const cachedReports = await db.reports
         .where('masterId')
         .equals(masterId)
-        .toArray();
+        .toArray()
 
-      console.log(`📦 Loaded ${cachedReports.length} reports from cache`);
+      console.log(`📦 Loaded ${cachedReports.length} reports from cache`)
 
       // If online, fetch fresh data
       if (isOnline) {
         try {
-          const { data: freshReports } = await reportsApi.getByMasterId(
-            masterId
-          );
-          console.log(`🌐 Fetched ${freshReports.length} reports from API`);
+          const { data: freshReports } =
+            await reportsApi.getByMasterId(masterId)
+          console.log(`🌐 Fetched ${freshReports.length} reports from API`)
 
           // Update cache
-          await db.reports.bulkPut(freshReports);
+          await db.reports.bulkPut(freshReports)
 
-          return freshReports;
+          return freshReports
         } catch (error) {
-          console.warn('Failed to fetch reports, using cache:', error);
-          return cachedReports;
+          console.warn('Failed to fetch reports, using cache:', error)
+          return cachedReports
         }
       }
 
-      return cachedReports;
+      return cachedReports
     },
     enabled: !!masterId,
     staleTime: 5 * 60 * 1000,
-  });
+  })
 }
 
 /**
@@ -63,38 +62,38 @@ export function useReports(masterId: string | null) {
  */
 
 export function useReportsByJob(jobId: string | null) {
-  const isOnline = useOnlineStatus();
+  const isOnline = useOnlineStatus()
 
   return useQuery({
     queryKey: ['reports', 'job', jobId],
     queryFn: async () => {
       if (!jobId) {
-        return [];
+        return []
       }
 
       // Load from cache
       const cachedReports = await db.reports
         .where('jobId')
         .equals(jobId)
-        .toArray();
+        .toArray()
 
       if (isOnline) {
         try {
-          const { data: freshReports } = await reportsApi.getByJobId(jobId);
+          const { data: freshReports } = await reportsApi.getByJobId(jobId)
 
           // Update cache
-          await db.reports.bulkPut(freshReports);
+          await db.reports.bulkPut(freshReports)
 
-          return freshReports;
+          return freshReports
         } catch (error) {
-          return cachedReports;
+          return cachedReports
         }
       }
 
-      return cachedReports;
+      return cachedReports
     },
     enabled: !!jobId,
-  });
+  })
 }
 
 /**
@@ -108,18 +107,18 @@ export function useReportsByJob(jobId: string | null) {
  */
 
 interface CreateReportData {
-  jobId: string;
-  masterId: string;
-  description: string;
-  materialsUsed: { materialId: string; quantity: number }[];
-  photos: string[];
+  jobId: string
+  masterId: string
+  description: string
+  materialsUsed: { materialId: string; quantity: number }[]
+  photos: string[]
 }
 
 export function useCreateReport() {
-  const queryClient = useQueryClient();
-  const isOnline = useOnlineStatus();
-  const addToQueue = useSyncStore((state) => state.addToQueue);
-  const setPendingCount = useSyncStore((state) => state.setPendingCount);
+  const queryClient = useQueryClient()
+  const isOnline = useOnlineStatus()
+  const addToQueue = useSyncStore(state => state.addToQueue)
+  const setPendingCount = useSyncStore(state => state.setPendingCount)
 
   return useMutation({
     mutationFn: async (reportData: CreateReportData) => {
@@ -131,20 +130,20 @@ export function useCreateReport() {
         syncStatus: 'pending',
         retryCount: 0,
         updatedAt: Date.now(),
-      };
+      }
 
-      console.log('📝 Creating report:', report.id);
+      console.log('📝 Creating report:', report.id)
 
       // 1. Save to IndexedDB FIRST (guarantees data safety)
-      await db.reports.add(report);
-      console.log('✅ Report saved to IndexedDB');
+      await db.reports.add(report)
+      console.log('✅ Report saved to IndexedDB')
 
       // 2. Update job status locally
       await db.jobs.update(report.jobId, {
         status: 'completed',
         updatedAt: Date.now(),
-      });
-      console.log('✅ Job status updated locally');
+      })
+      console.log('✅ Job status updated locally')
 
       // 3. If online, try to sync immediately
       if (isOnline) {
@@ -156,19 +155,19 @@ export function useCreateReport() {
             description: report.description,
             materialsUsed: report.materialsUsed,
             photos: report.photos,
-          });
+          })
 
-          console.log('✅ Report synced to API');
+          console.log('✅ Report synced to API')
 
           // Update to synced status
           await db.reports.update(report.id, {
             syncStatus: 'synced',
             updatedAt: Date.now(),
-          });
+          })
 
-          return { ...report, syncStatus: 'synced' as const };
+          return { ...report, syncStatus: 'synced' as const }
         } catch (error) {
-          console.warn('⚠️ Failed to sync report, will retry later:', error);
+          console.warn('⚠️ Failed to sync report, will retry later:', error)
 
           // Add to sync queue
           addToQueue({
@@ -176,19 +175,19 @@ export function useCreateReport() {
             type: 'report',
             timestamp: Date.now(),
             retryCount: 0,
-          });
+          })
 
           // Update pending count
           const pendingReports = await db.reports
             .where('syncStatus')
             .equals('pending')
-            .count();
-          setPendingCount(pendingReports);
+            .count()
+          setPendingCount(pendingReports)
 
-          return report; // Still pending
+          return report // Still pending
         }
       } else {
-        console.log('📴 Offline - report queued for sync');
+        console.log('📴 Offline - report queued for sync')
 
         // Add to sync queue
         addToQueue({
@@ -196,30 +195,30 @@ export function useCreateReport() {
           type: 'report',
           timestamp: Date.now(),
           retryCount: 0,
-        });
+        })
 
         // Update pending count
         const pendingReports = await db.reports
           .where('syncStatus')
           .equals('pending')
-          .count();
-        setPendingCount(pendingReports);
+          .count()
+        setPendingCount(pendingReports)
       }
 
-      return report;
+      return report
     },
 
     // Optimistic update
-    onMutate: async (newReport) => {
+    onMutate: async newReport => {
       // Cancel outgoing queries
-      await queryClient.cancelQueries({ queryKey: ['reports'] });
-      await queryClient.cancelQueries({ queryKey: ['jobs'] });
+      await queryClient.cancelQueries({ queryKey: ['reports'] })
+      await queryClient.cancelQueries({ queryKey: ['jobs'] })
 
       // Snapshot previous values
       const previousReports = queryClient.getQueryData<Report[]>([
         'reports',
         newReport.masterId,
-      ]);
+      ])
 
       // Optimistically add new report to cache
       const optimisticReport: Report = {
@@ -229,53 +228,53 @@ export function useCreateReport() {
         syncStatus: 'pending',
         retryCount: 0,
         updatedAt: Date.now(),
-      };
+      }
 
       queryClient.setQueryData<Report[]>(
         ['reports', newReport.masterId],
-        (old) => (old ? [...old, optimisticReport] : [optimisticReport])
-      );
+        old => (old ? [...old, optimisticReport] : [optimisticReport])
+      )
 
-      return { previousReports, optimisticReport };
+      return { previousReports, optimisticReport }
     },
 
     onSuccess: (data, variables) => {
-      console.log('✅ Report created successfully:', data.id);
+      console.log('✅ Report created successfully:', data.id)
       showSuccessToast(
         data.syncStatus === 'synced'
           ? 'Report created and synced!'
           : 'Report saved locally, will sync when online'
-      );
+      )
 
       // Invalidate jobs to show updated status
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['job', variables.jobId] });
+      queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      queryClient.invalidateQueries({ queryKey: ['job', variables.jobId] })
     },
 
     onError: (error, variables, context) => {
-      console.error('Failed to create report:', error);
+      console.error('Failed to create report:', error)
 
       // Restore previous state
       if (context?.previousReports) {
         queryClient.setQueryData(
           ['reports', variables.masterId],
           context.previousReports
-        );
+        )
       }
 
-      showErrorToast('Failed to create report');
+      showErrorToast('Failed to create report')
     },
 
     onSettled: (data, error, variables) => {
       // Refetch to ensure consistency
       queryClient.invalidateQueries({
         queryKey: ['reports', variables.masterId],
-      });
+      })
       queryClient.invalidateQueries({
         queryKey: ['reports', 'job', variables.jobId],
-      });
+      })
     },
-  });
+  })
 }
 
 /**
@@ -293,12 +292,12 @@ export function usePendingReports() {
         .equals('pending')
         .or('syncStatus')
         .equals('failed')
-        .toArray();
+        .toArray()
 
-      return pending;
+      return pending
     },
     refetchInterval: 10000, // Refetch every 10 seconds
-  });
+  })
 }
 
 /**
@@ -317,21 +316,21 @@ export function useReportStats(masterId: string | null) {
           synced: 0,
           pending: 0,
           failed: 0,
-        };
+        }
       }
 
       const allReports = await db.reports
         .where('masterId')
         .equals(masterId)
-        .toArray();
+        .toArray()
 
       return {
         total: allReports.length,
-        synced: allReports.filter((r) => r.syncStatus === 'synced').length,
-        pending: allReports.filter((r) => r.syncStatus === 'pending').length,
-        failed: allReports.filter((r) => r.syncStatus === 'failed').length,
-      };
+        synced: allReports.filter(r => r.syncStatus === 'synced').length,
+        pending: allReports.filter(r => r.syncStatus === 'pending').length,
+        failed: allReports.filter(r => r.syncStatus === 'failed').length,
+      }
     },
     enabled: !!masterId,
-  });
+  })
 }

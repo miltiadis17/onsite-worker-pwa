@@ -1,17 +1,20 @@
-'use client';
+'use client'
 
-import { useAuthStore } from '@/store/authStore';
-import { SyncStatusWidget } from '@/components/sync/SyncStatusWidget';
-import { OnlineIndicator } from '@/components/sync/OnlineIndicator';
-import { Button } from '@/components/ui';
+import { useAuthStore } from '@/store/authStore'
+import { SyncStatusWidget } from '@/components/sync/SyncStatusWidget'
+import { OnlineIndicator } from '@/components/sync/OnlineIndicator'
+import { Button } from '@/components/ui'
 
 interface AppHeaderProps {
-  showSync?: boolean;
-  showOnline?: boolean;
+  showSync?: boolean
+  showOnline?: boolean
 }
 
-export function AppHeader({ showSync = true, showOnline = true }: AppHeaderProps) {
-  const currentMaster = useAuthStore((state) => state.currentMaster);
+export function AppHeader({
+  showSync = true,
+  showOnline = true,
+}: AppHeaderProps) {
+  const currentMaster = useAuthStore(state => state.currentMaster)
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white">
@@ -55,5 +58,5 @@ export function AppHeader({ showSync = true, showOnline = true }: AppHeaderProps
         </div>
       </div>
     </header>
-  );
+  )
 }

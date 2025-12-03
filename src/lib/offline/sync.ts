@@ -2,8 +2,8 @@ import {
   getReportsToSync,
   updateReportSyncStatus,
   getReportsSyncStats,
-} from './reports';
-import { Report } from '@/types/report';
+} from './reports'
+import { Report } from '@/types/report'
 
 /**
  * Sync configuration constants
@@ -11,27 +11,27 @@ import { Report } from '@/types/report';
 export const SYNC_CONFIG = {
   MAX_RETRIES: 5,
   BASE_DELAY: 1000, // 1 second
-} as const;
+} as const
 
 /**
  * Result of a single report sync attempt
  */
 export interface SyncResult {
-  reportId: string;
-  success: boolean;
-  error?: string;
-  retryCount: number;
+  reportId: string
+  success: boolean
+  error?: string
+  retryCount: number
 }
 
 /**
  * Overall sync operation results
  */
 export interface SyncOperationResult {
-  totalAttempted: number;
-  successful: number;
-  failed: number;
-  skipped: number;
-  results: SyncResult[];
+  totalAttempted: number
+  successful: number
+  failed: number
+  skipped: number
+  results: SyncResult[]
 }
 
 /**
@@ -41,7 +41,7 @@ export interface SyncOperationResult {
  * @returns Delay in milliseconds
  */
 export function calculateBackoffDelay(retryCount: number): number {
-  return SYNC_CONFIG.BASE_DELAY * Math.pow(2, retryCount);
+  return SYNC_CONFIG.BASE_DELAY * Math.pow(2, retryCount)
 }
 
 /**
@@ -50,7 +50,7 @@ export function calculateBackoffDelay(retryCount: number): number {
  * @returns True if report should be retried, false if max retries exceeded
  */
 export function shouldRetryReport(report: Report): boolean {
-  return report.retryCount < SYNC_CONFIG.MAX_RETRIES;
+  return report.retryCount < SYNC_CONFIG.MAX_RETRIES
 }
 
 /**
@@ -59,7 +59,7 @@ export function shouldRetryReport(report: Report): boolean {
  * @returns Promise that resolves after the delay
  */
 function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms))
 }
 
 /**
@@ -81,34 +81,34 @@ async function syncReportToServer(report: Report): Promise<SyncResult> {
     // });
 
     // For now, simulate API call
-    await sleep(100);
+    await sleep(100)
 
     // Simulate 80% success rate for testing
-    const success = Math.random() > 0.2;
+    const success = Math.random() > 0.2
 
     if (success) {
-      await updateReportSyncStatus(report.id, 'synced');
+      await updateReportSyncStatus(report.id, 'synced')
       return {
         reportId: report.id,
         success: true,
         retryCount: report.retryCount,
-      };
+      }
     } else {
-      throw new Error('Simulated API failure');
+      throw new Error('Simulated API failure')
     }
   } catch (error) {
     const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+      error instanceof Error ? error.message : 'Unknown error'
 
     // Update sync status to failed and increment retry count
-    await updateReportSyncStatus(report.id, 'failed');
+    await updateReportSyncStatus(report.id, 'failed')
 
     return {
       reportId: report.id,
       success: false,
       error: errorMessage,
       retryCount: report.retryCount,
-    };
+    }
   }
 }
 
@@ -121,14 +121,14 @@ async function syncReportToServer(report: Report): Promise<SyncResult> {
 async function syncReportWithBackoff(report: Report): Promise<SyncResult> {
   // Apply exponential backoff delay for retries
   if (report.retryCount > 0) {
-    const delay = calculateBackoffDelay(report.retryCount);
+    const delay = calculateBackoffDelay(report.retryCount)
     console.log(
       `Applying backoff delay of ${delay}ms for report ${report.id} (retry ${report.retryCount})`
-    );
-    await sleep(delay);
+    )
+    await sleep(delay)
   }
 
-  return syncReportToServer(report);
+  return syncReportToServer(report)
 }
 
 /**
@@ -139,12 +139,12 @@ async function syncReportWithBackoff(report: Report): Promise<SyncResult> {
 export async function syncPendingReports(): Promise<SyncOperationResult> {
   try {
     // Get all reports that need syncing
-    const reportsToSync = await getReportsToSync();
+    const reportsToSync = await getReportsToSync()
 
-    const results: SyncResult[] = [];
-    let successful = 0;
-    let failed = 0;
-    let skipped = 0;
+    const results: SyncResult[] = []
+    let successful = 0
+    let failed = 0
+    let skipped = 0
 
     // Process each report
     for (const report of reportsToSync) {
@@ -152,25 +152,25 @@ export async function syncPendingReports(): Promise<SyncOperationResult> {
       if (!shouldRetryReport(report)) {
         console.log(
           `Skipping report ${report.id} - max retries (${SYNC_CONFIG.MAX_RETRIES}) exceeded`
-        );
-        skipped++;
+        )
+        skipped++
         results.push({
           reportId: report.id,
           success: false,
           error: 'Max retries exceeded',
           retryCount: report.retryCount,
-        });
-        continue;
+        })
+        continue
       }
 
       // Attempt to sync the report with exponential backoff
-      const result = await syncReportWithBackoff(report);
-      results.push(result);
+      const result = await syncReportWithBackoff(report)
+      results.push(result)
 
       if (result.success) {
-        successful++;
+        successful++
       } else {
-        failed++;
+        failed++
       }
     }
 
@@ -180,13 +180,13 @@ export async function syncPendingReports(): Promise<SyncOperationResult> {
       failed,
       skipped,
       results,
-    };
+    }
 
-    console.log('Sync operation completed:', operationResult);
-    return operationResult;
+    console.log('Sync operation completed:', operationResult)
+    return operationResult
   } catch (error) {
-    console.error('Error during sync operation:', error);
-    throw new Error('Sync operation failed');
+    console.error('Error during sync operation:', error)
+    throw new Error('Sync operation failed')
   }
 }
 
@@ -200,33 +200,33 @@ export async function syncPendingReportsBatch(
   batchSize: number = 10
 ): Promise<SyncOperationResult> {
   try {
-    const reportsToSync = await getReportsToSync();
-    const batch = reportsToSync.slice(0, batchSize);
+    const reportsToSync = await getReportsToSync()
+    const batch = reportsToSync.slice(0, batchSize)
 
-    const results: SyncResult[] = [];
-    let successful = 0;
-    let failed = 0;
-    let skipped = 0;
+    const results: SyncResult[] = []
+    let successful = 0
+    let failed = 0
+    let skipped = 0
 
     for (const report of batch) {
       if (!shouldRetryReport(report)) {
-        skipped++;
+        skipped++
         results.push({
           reportId: report.id,
           success: false,
           error: 'Max retries exceeded',
           retryCount: report.retryCount,
-        });
-        continue;
+        })
+        continue
       }
 
-      const result = await syncReportWithBackoff(report);
-      results.push(result);
+      const result = await syncReportWithBackoff(report)
+      results.push(result)
 
       if (result.success) {
-        successful++;
+        successful++
       } else {
-        failed++;
+        failed++
       }
     }
 
@@ -236,10 +236,10 @@ export async function syncPendingReportsBatch(
       failed,
       skipped,
       results,
-    };
+    }
   } catch (error) {
-    console.error('Error during batch sync operation:', error);
-    throw new Error('Batch sync operation failed');
+    console.error('Error during batch sync operation:', error)
+    throw new Error('Batch sync operation failed')
   }
 }
 
@@ -248,7 +248,7 @@ export async function syncPendingReportsBatch(
  * @returns Promise with sync statistics
  */
 export async function getSyncStats() {
-  return getReportsSyncStats();
+  return getReportsSyncStats()
 }
 
 /**
@@ -256,7 +256,7 @@ export async function getSyncStats() {
  * @returns True if device has network connection
  */
 export function isOnline(): boolean {
-  return typeof navigator !== 'undefined' && navigator.onLine;
+  return typeof navigator !== 'undefined' && navigator.onLine
 }
 
 /**
@@ -266,11 +266,11 @@ export function isOnline(): boolean {
  */
 export async function syncIfOnline(): Promise<SyncOperationResult | null> {
   if (!isOnline()) {
-    console.log('Device is offline, skipping sync');
-    return null;
+    console.log('Device is offline, skipping sync')
+    return null
   }
 
-  return syncPendingReports();
+  return syncPendingReports()
 }
 
 /**
@@ -282,23 +282,23 @@ export function setupAutoSync(
   callback?: (result: SyncOperationResult) => void
 ): () => void {
   const handleOnline = async () => {
-    console.log('Network connection restored, triggering sync');
+    console.log('Network connection restored, triggering sync')
     try {
-      const result = await syncPendingReports();
-      callback?.(result);
+      const result = await syncPendingReports()
+      callback?.(result)
     } catch (error) {
-      console.error('Auto-sync failed:', error);
+      console.error('Auto-sync failed:', error)
     }
-  };
+  }
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('online', handleOnline);
+    window.addEventListener('online', handleOnline)
 
     // Return cleanup function
     return () => {
-      window.removeEventListener('online', handleOnline);
-    };
+      window.removeEventListener('online', handleOnline)
+    }
   }
 
-  return () => {};
+  return () => {}
 }

@@ -4,7 +4,7 @@
  * Practical examples of how to use Zustand stores in components and services
  */
 
-import { useAuthStore, useSyncStore, useUIStore } from './index';
+import { useAuthStore, useSyncStore, useUIStore } from './index'
 
 // ======================
 // Auth Store Examples
