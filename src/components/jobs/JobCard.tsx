@@ -1,33 +1,48 @@
-'use client';
+'use client'
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button } from '@/components/ui';
-import { JobStatusBadge } from './JobStatusBadge';
-import type { Job } from '@/types/job';
-import { format } from 'date-fns';
-import { ru } from 'date-fns/locale';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+  Button,
+} from '@/components/ui'
+import { JobStatusBadge } from './JobStatusBadge'
+import type { Job } from '@/types/job'
+import { format } from 'date-fns'
+import { ru } from 'date-fns/locale'
 
 interface JobCardProps {
-  job: Job;
-  onViewDetails?: (jobId: string) => void;
-  onStartWork?: (jobId: string) => void;
-  onComplete?: (jobId: string) => void;
+  job: Job
+  onViewDetails?: (jobId: string) => void
+  onStartWork?: (jobId: string) => void
+  onComplete?: (jobId: string) => void
 }
 
-export function JobCard({ job, onViewDetails, onStartWork, onComplete }: JobCardProps) {
-  const scheduledDate = new Date(job.scheduledAt);
-  const formattedDate = format(scheduledDate, 'd MMMM yyyy, HH:mm', { locale: ru });
+export function JobCard({
+  job,
+  onViewDetails,
+  onStartWork,
+  onComplete,
+}: JobCardProps) {
+  const scheduledDate = new Date(job.scheduledAt)
+  const formattedDate = format(scheduledDate, 'd MMMM yyyy, HH:mm', {
+    locale: ru,
+  })
 
   const handleViewDetails = () => {
-    onViewDetails?.(job.id);
-  };
+    onViewDetails?.(job.id)
+  }
 
   const handleStartWork = () => {
-    onStartWork?.(job.id);
-  };
+    onStartWork?.(job.id)
+  }
 
   const handleComplete = () => {
-    onComplete?.(job.id);
-  };
+    onComplete?.(job.id)
+  }
 
   return (
     <Card>
@@ -104,25 +119,42 @@ export function JobCard({ job, onViewDetails, onStartWork, onComplete }: JobCard
 
       {job.description && (
         <CardContent>
-          <p className="text-sm text-gray-600 line-clamp-2">{job.description}</p>
+          <p className="text-sm text-gray-600 line-clamp-2">
+            {job.description}
+          </p>
         </CardContent>
       )}
 
       <CardFooter className="flex gap-2">
-        <Button variant="outline" size="sm" onClick={handleViewDetails} className="flex-1">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleViewDetails}
+          className="flex-1"
+        >
           Подробнее
         </Button>
         {job.status === 'new' && onStartWork && (
-          <Button variant="default" size="sm" onClick={handleStartWork} className="flex-1">
+          <Button
+            variant="default"
+            size="sm"
+            onClick={handleStartWork}
+            className="flex-1"
+          >
             Начать работу
           </Button>
         )}
         {job.status === 'in_progress' && onComplete && (
-          <Button variant="default" size="sm" onClick={handleComplete} className="flex-1">
+          <Button
+            variant="default"
+            size="sm"
+            onClick={handleComplete}
+            className="flex-1"
+          >
             Завершить
           </Button>
         )}
       </CardFooter>
     </Card>
-  );
+  )
 }

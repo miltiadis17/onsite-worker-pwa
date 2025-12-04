@@ -1,7 +1,7 @@
-import { Job } from '@/types/job';
-import { Report } from '@/types/report';
-import { Material } from '@/types/material';
-import { Master } from '@/types/master';
+import { Job } from '@/types/job'
+import { Report } from '@/types/report'
+import { Material } from '@/types/material'
+import { Master } from '@/types/master'
 
 /**
  * Mock Data Store - Singleton Pattern
@@ -9,13 +9,13 @@ import { Master } from '@/types/master';
  * This ensures all API routes share the same data instance
  */
 class MockDataStore {
-  private static instance: MockDataStore;
+  private static instance: MockDataStore
 
   public masters: Master[] = [
     { id: 'master-1', name: 'Андрей Иванов' },
     { id: 'master-2', name: 'Дмитрий Петров' },
     { id: 'master-3', name: 'Сергей Смирнов' },
-  ];
+  ]
 
   public materials: Material[] = [
     { id: 'mat-1', name: 'Кабель ВВГ 3x2.5', unit: 'м' },
@@ -28,7 +28,7 @@ class MockDataStore {
     { id: 'mat-8', name: 'Изолента ПВХ', unit: 'рулон' },
     { id: 'mat-9', name: 'Светильник LED 36W', unit: 'шт' },
     { id: 'mat-10', name: 'Труба металлорукав', unit: 'м' },
-  ];
+  ]
 
   public jobs: Job[] = [
     {
@@ -96,7 +96,7 @@ class MockDataStore {
       masterId: 'master-2',
       updatedAt: Date.now(),
     },
-  ];
+  ]
 
   public reports: Report[] = [
     {
@@ -116,7 +116,7 @@ class MockDataStore {
       retryCount: 0,
       updatedAt: Date.now() - 86400000,
     },
-  ];
+  ]
 
   private constructor() {
     // Private constructor for singleton
@@ -124,68 +124,68 @@ class MockDataStore {
 
   public static getInstance(): MockDataStore {
     if (!MockDataStore.instance) {
-      MockDataStore.instance = new MockDataStore();
+      MockDataStore.instance = new MockDataStore()
     }
-    return MockDataStore.instance;
+    return MockDataStore.instance
   }
 
   // Helper methods
   public addJob(job: Job): Job {
-    this.jobs.push(job);
-    return job;
+    this.jobs.push(job)
+    return job
   }
 
   public updateJob(id: string, data: Partial<Job>): Job | null {
-    const index = this.jobs.findIndex((j) => j.id === id);
-    if (index === -1) return null;
-    this.jobs[index] = { ...this.jobs[index], ...data, updatedAt: Date.now() };
-    return this.jobs[index];
+    const index = this.jobs.findIndex(j => j.id === id)
+    if (index === -1) return null
+    this.jobs[index] = { ...this.jobs[index], ...data, updatedAt: Date.now() }
+    return this.jobs[index]
   }
 
   public addReport(report: Report): Report {
-    this.reports.push(report);
-    return report;
+    this.reports.push(report)
+    return report
   }
 
   public getJobsByMasterId(masterId: string): Job[] {
-    return this.jobs.filter((job) => job.masterId === masterId);
+    return this.jobs.filter(job => job.masterId === masterId)
   }
 
   public getReportsByJobId(jobId: string): Report[] {
-    return this.reports.filter((report) => report.jobId === jobId);
+    return this.reports.filter(report => report.jobId === jobId)
   }
 
   public getReportsByMasterId(masterId: string): Report[] {
-    return this.reports.filter((report) => report.masterId === masterId);
+    return this.reports.filter(report => report.masterId === masterId)
   }
 }
 
 // Use global to persist data between hot reloads in development
 declare global {
-  var mockDataStore: MockDataStore | undefined;
+  var mockDataStore: MockDataStore | undefined
 }
 
 // Export singleton instance - use global in dev to persist between hot reloads
-const store = global.mockDataStore || MockDataStore.getInstance();
+const store = global.mockDataStore || MockDataStore.getInstance()
 
 if (process.env.NODE_ENV !== 'production') {
-  global.mockDataStore = store;
+  global.mockDataStore = store
 }
 
 // Export data arrays for direct access (backwards compatibility)
-export const mockMasters = store.masters;
-export const mockMaterials = store.materials;
-export const mockJobs = store.jobs;
-export const mockReports = store.reports;
+export const mockMasters = store.masters
+export const mockMaterials = store.materials
+export const mockJobs = store.jobs
+export const mockReports = store.reports
 
 // Export helper functions
-export const addJob = (job: Job) => store.addJob(job);
+export const addJob = (job: Job) => store.addJob(job)
 export const updateJob = (id: string, data: Partial<Job>) =>
-  store.updateJob(id, data);
-export const addReport = (report: Report) => store.addReport(report);
+  store.updateJob(id, data)
+export const addReport = (report: Report) => store.addReport(report)
 export const getJobsByMasterId = (masterId: string) =>
-  store.getJobsByMasterId(masterId);
+  store.getJobsByMasterId(masterId)
 export const getReportsByJobId = (jobId: string) =>
-  store.getReportsByJobId(jobId);
+  store.getReportsByJobId(jobId)
 export const getReportsByMasterId = (masterId: string) =>
-  store.getReportsByMasterId(masterId);
+  store.getReportsByMasterId(masterId)

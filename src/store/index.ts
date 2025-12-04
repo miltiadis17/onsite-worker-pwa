@@ -10,7 +10,7 @@ export {
   selectMasterId,
   selectMasterName,
   selectIsAuthenticated,
-} from './authStore';
+} from './authStore'
 
 export {
   useSyncStore,
@@ -22,7 +22,7 @@ export {
   selectQueueItems,
   selectSyncError,
   type SyncQueueItem,
-} from './syncStore';
+} from './syncStore'
 
 export {
   useUIStore,
@@ -40,4 +40,4 @@ export {
   type Toast,
   type ToastType,
   type Modal,
-} from './uiStore';
+} from './uiStore'

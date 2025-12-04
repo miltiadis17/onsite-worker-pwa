@@ -7,7 +7,7 @@
  */
 
 // Database instance
-export { db } from './db';
+export { db } from './db'
 
 // Job operations
 export {
@@ -22,7 +22,7 @@ export {
   deleteJob,
   clearJobsCache,
   getJobsCount,
-} from './jobs';
+} from './jobs'
 
 // Material operations
 export {
@@ -37,7 +37,7 @@ export {
   clearMaterialsCache,
   getMaterialsCount,
   hasCachedMaterials,
-} from './materials';
+} from './materials'
 
 // Report operations
 export {
@@ -56,7 +56,7 @@ export {
   getReportsCount,
   getReportsCountBySyncStatus,
   getReportsSyncStats,
-} from './reports';
+} from './reports'
 
 // Sync orchestrator
 export {
@@ -71,4 +71,4 @@ export {
   SYNC_CONFIG,
   type SyncResult,
   type SyncOperationResult,
-} from './sync';
+} from './sync'

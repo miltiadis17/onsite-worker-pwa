@@ -1,32 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { mockMasters } from '../../mock-data';
+import { NextRequest, NextResponse } from 'next/server'
+import { mockMasters } from '../../mock-data'
 
 type RouteContext = {
-  params: Promise<{ id: string }>;
-};
+  params: Promise<{ id: string }>
+}
 
-export async function GET(
-  request: NextRequest,
-  context: RouteContext
-) {
+export async function GET(request: NextRequest, context: RouteContext) {
   try {
-    const { id } = await context.params;
+    const { id } = await context.params
 
     // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise(resolve => setTimeout(resolve, 200))
 
-    const master = mockMasters.find((m) => m.id === id);
+    const master = mockMasters.find(m => m.id === id)
 
     if (!master) {
-      return NextResponse.json({ error: 'Master not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Master not found' }, { status: 404 })
     }
 
-    return NextResponse.json(master);
+    return NextResponse.json(master)
   } catch (error) {
-    console.error('Error in GET /api/masters/:id:', error);
+    console.error('Error in GET /api/masters/:id:', error)
     return NextResponse.json(
       { error: 'Failed to fetch master' },
       { status: 500 }
-    );
+    )
   }
 }

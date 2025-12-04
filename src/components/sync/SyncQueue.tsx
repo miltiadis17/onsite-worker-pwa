@@ -1,8 +1,8 @@
-'use client';
+'use client'
 
-import { usePendingReports } from '@/hooks/useReports';
-import { useRetryFailedReports } from '@/hooks/useSync';
-import { useAuthStore } from '@/store/authStore';
+import { usePendingReports } from '@/hooks/useReports'
+import { useRetryFailedReports } from '@/hooks/useSync'
+import { useAuthStore } from '@/store/authStore'
 import {
   Card,
   CardHeader,
@@ -12,18 +12,18 @@ import {
   Button,
   Badge,
   Skeleton,
-} from '@/components/ui';
-import { format } from 'date-fns';
-import { ru } from 'date-fns/locale';
+} from '@/components/ui'
+import { format } from 'date-fns'
+import { ru } from 'date-fns/locale'
 
 export function SyncQueue() {
-  const masterId = useAuthStore((state) => state.currentMaster?.id);
-  const { data: pendingReports, isLoading } = usePendingReports();
-  const retryFailed = useRetryFailedReports();
+  const masterId = useAuthStore(state => state.currentMaster?.id)
+  const { data: pendingReports, isLoading } = usePendingReports()
+  const retryFailed = useRetryFailedReports()
 
   const handleRetryAll = () => {
-    retryFailed.mutate();
-  };
+    retryFailed.mutate()
+  }
 
   if (isLoading) {
     return (
@@ -33,18 +33,18 @@ export function SyncQueue() {
           <Skeleton className="h-4 w-1/3" />
         </CardHeader>
         <CardContent className="space-y-3">
-          {[1, 2].map((i) => (
+          {[1, 2].map(i => (
             <Skeleton key={i} className="h-20 w-full" />
           ))}
         </CardContent>
       </Card>
-    );
+    )
   }
 
   const failedReports =
-    pendingReports?.filter((r) => r.syncStatus === 'failed') || [];
+    pendingReports?.filter(r => r.syncStatus === 'failed') || []
   const pendingCount =
-    pendingReports?.filter((r) => r.syncStatus === 'pending').length || 0;
+    pendingReports?.filter(r => r.syncStatus === 'pending').length || 0
 
   return (
     <Card>
@@ -97,9 +97,7 @@ export function SyncQueue() {
             {/* Summary */}
             <div className="flex gap-2">
               {pendingCount > 0 && (
-                <Badge variant="warning">
-                  Ожидают: {pendingCount}
-                </Badge>
+                <Badge variant="warning">Ожидают: {pendingCount}</Badge>
               )}
               {failedReports.length > 0 && (
                 <Badge variant="destructive">
@@ -110,7 +108,7 @@ export function SyncQueue() {
 
             {/* Reports List */}
             <div className="space-y-2">
-              {pendingReports.map((report) => (
+              {pendingReports.map(report => (
                 <Card key={report.id}>
                   <CardContent className="p-4">
                     <div className="space-y-2">
@@ -119,9 +117,13 @@ export function SyncQueue() {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">
                             Отчёт от{' '}
-                            {format(new Date(report.createdAt), 'd MMM, HH:mm', {
-                              locale: ru,
-                            })}
+                            {format(
+                              new Date(report.createdAt),
+                              'd MMM, HH:mm',
+                              {
+                                locale: ru,
+                              }
+                            )}
                           </p>
                           <p className="text-xs text-gray-500 truncate">
                             {report.description}
@@ -134,7 +136,9 @@ export function SyncQueue() {
                               : 'warning'
                           }
                         >
-                          {report.syncStatus === 'failed' ? 'Ошибка' : 'В очереди'}
+                          {report.syncStatus === 'failed'
+                            ? 'Ошибка'
+                            : 'В очереди'}
                         </Badge>
                       </div>
 
@@ -156,7 +160,9 @@ export function SyncQueue() {
                                 clipRule="evenodd"
                               />
                             </svg>
-                            <span>{report.materialsUsed.length} материалов</span>
+                            <span>
+                              {report.materialsUsed.length} материалов
+                            </span>
                           </div>
                         )}
                         {report.photos.length > 0 && (
@@ -178,13 +184,13 @@ export function SyncQueue() {
                             <span>{report.photos.length} фото</span>
                           </div>
                         )}
-                        {report.syncStatus === 'failed' && report.retryCount > 0 && (
-                          <div className="flex items-center gap-1 text-red-600">
-                            <span>Попыток: {report.retryCount}</span>
-                          </div>
-                        )}
+                        {report.syncStatus === 'failed' &&
+                          report.retryCount > 0 && (
+                            <div className="flex items-center gap-1 text-red-600">
+                              <span>Попыток: {report.retryCount}</span>
+                            </div>
+                          )}
                       </div>
-
                     </div>
                   </CardContent>
                 </Card>
@@ -194,5 +200,5 @@ export function SyncQueue() {
         )}
       </CardContent>
     </Card>
-  );
+  )
 }

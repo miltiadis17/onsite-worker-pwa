@@ -1,11 +1,11 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useCreateReport } from '@/hooks/useReports';
-import { useJob } from '@/hooks/useJobs';
-import { useAuthStore } from '@/store/authStore';
-import { useUIStore } from '@/store/uiStore';
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCreateReport } from '@/hooks/useReports'
+import { useJob } from '@/hooks/useJobs'
+import { useAuthStore } from '@/store/authStore'
+import { useUIStore } from '@/store/uiStore'
 import {
   Card,
   CardHeader,
@@ -15,37 +15,37 @@ import {
   Button,
   Input,
   Skeleton,
-} from '@/components/ui';
-import { MaterialsSelector, type SelectedMaterial } from './MaterialsSelector';
-import { PhotoUploader } from './PhotoUploader';
+} from '@/components/ui'
+import { MaterialsSelector, type SelectedMaterial } from './MaterialsSelector'
+import { PhotoUploader } from './PhotoUploader'
 
 interface ReportFormProps {
-  jobId: string;
+  jobId: string
 }
 
 export function ReportForm({ jobId }: ReportFormProps) {
-  const router = useRouter();
-  const masterId = useAuthStore((state) => state.currentMaster?.id);
-  const addToast = useUIStore((state) => state.addToast);
+  const router = useRouter()
+  const masterId = useAuthStore(state => state.currentMaster?.id)
+  const addToast = useUIStore(state => state.addToast)
 
-  const { data: job, isLoading: jobLoading } = useJob(jobId);
-  const createReport = useCreateReport();
+  const { data: job, isLoading: jobLoading } = useJob(jobId)
+  const createReport = useCreateReport()
 
-  const [description, setDescription] = useState('');
-  const [materials, setMaterials] = useState<SelectedMaterial[]>([]);
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [description, setDescription] = useState('')
+  const [materials, setMaterials] = useState<SelectedMaterial[]>([])
+  const [photos, setPhotos] = useState<string[]>([])
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
 
     if (!masterId) {
-      addToast('error', 'Мастер не найден');
-      return;
+      addToast('error', 'Мастер не найден')
+      return
     }
 
     if (!description.trim()) {
-      addToast('warning', 'Введите описание работ');
-      return;
+      addToast('warning', 'Введите описание работ')
+      return
     }
 
     try {
@@ -55,19 +55,19 @@ export function ReportForm({ jobId }: ReportFormProps) {
         description: description.trim(),
         materialsUsed: materials,
         photos,
-      });
+      })
 
-      addToast('success', 'Отчёт успешно создан');
-      router.push(`/jobs/${jobId}`);
+      addToast('success', 'Отчёт успешно создан')
+      router.push(`/jobs/${jobId}`)
     } catch (error) {
-      console.error('Error creating report:', error);
+      console.error('Error creating report:', error)
       // Toast handled by the hook
     }
-  };
+  }
 
   const handleCancel = () => {
-    router.back();
-  };
+    router.back()
+  }
 
   if (jobLoading) {
     return (
@@ -81,7 +81,7 @@ export function ReportForm({ jobId }: ReportFormProps) {
           <Skeleton className="h-10 w-full" />
         </CardContent>
       </Card>
-    );
+    )
   }
 
   if (!job) {
@@ -96,7 +96,7 @@ export function ReportForm({ jobId }: ReportFormProps) {
           </div>
         </CardContent>
       </Card>
-    );
+    )
   }
 
   return (
@@ -124,7 +124,7 @@ export function ReportForm({ jobId }: ReportFormProps) {
         <CardContent>
           <textarea
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={e => setDescription(e.target.value)}
             disabled={createReport.isPending}
             required
             rows={5}
@@ -217,5 +217,5 @@ export function ReportForm({ jobId }: ReportFormProps) {
         </CardContent>
       </Card>
     </form>
-  );
+  )
 }

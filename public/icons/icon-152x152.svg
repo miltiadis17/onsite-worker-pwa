@@ -1,0 +1,9 @@
+<svg width="152" height="152" xmlns="http://www.w3.org/2000/svg">
+  <rect width="152" height="152" fill="#3B82F6"/>
+  <g transform="translate(38, 38)">
+    <rect x="28.5" y="0" width="19" height="9.5" rx="1.7784" fill="white" opacity="0.9"/>
+    <rect x="9.5" y="9.5" width="57" height="14.25" rx="2.964" fill="white"/>
+    <rect x="0" y="23.75" width="76" height="52.25" rx="3.5568" fill="white"/>
+  </g>
+  <text x="76" y="132" font-family="Arial" font-size="12.16" fill="white" text-anchor="middle" opacity="0.5">152px</text>
+</svg>

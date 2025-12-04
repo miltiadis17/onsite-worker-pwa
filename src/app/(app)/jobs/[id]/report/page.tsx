@@ -1,8 +1,17 @@
-export default function ReportPage({ params }: { params: { id: string } }) {
+'use client'
+
+import { ReportForm } from '@/components/reports/ReportForm'
+
+interface ReportPageProps {
+  params: {
+    id: string
+  }
+}
+
+export default function ReportPage({ params }: ReportPageProps) {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Create Report</h1>
-      <p className="text-muted-foreground">Job ID: {params.id}</p>
+    <div className="container mx-auto p-4 max-w-4xl">
+      <ReportForm jobId={params.id} />
     </div>
-  );
+  )
 }

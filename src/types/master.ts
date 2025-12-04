@@ -1,4 +1,4 @@
 export interface Master {
-  id: string;
-  name: string;
+  id: string
+  name: string
 }

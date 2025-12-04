@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
-import { materialsApi } from '@/lib/api';
-import { db } from '@/lib/offline/db';
-import { Material } from '@/types/material';
-import { useOnlineStatus } from './useOnlineStatus';
+import { useQuery } from '@tanstack/react-query'
+import { materialsApi } from '@/lib/api'
+import { db } from '@/lib/offline/db'
+import { Material } from '@/types/material'
+import { useOnlineStatus } from './useOnlineStatus'
 
 /**
  * useMaterials Hook
@@ -12,42 +12,42 @@ import { useOnlineStatus } from './useOnlineStatus';
  */
 
 export function useMaterials() {
-  const isOnline = useOnlineStatus();
+  const isOnline = useOnlineStatus()
 
   return useQuery({
     queryKey: ['materials'],
     queryFn: async () => {
       // 1. Load from cache first
-      const cachedMaterials = await db.materials.toArray();
+      const cachedMaterials = await db.materials.toArray()
 
-      console.log(`📦 Loaded ${cachedMaterials.length} materials from cache`);
+      console.log(`📦 Loaded ${cachedMaterials.length} materials from cache`)
 
       // 2. If online, fetch fresh data
       if (isOnline) {
         try {
-          const { data: freshMaterials } = await materialsApi.getAll();
-          console.log(`🌐 Fetched ${freshMaterials.length} materials from API`);
+          const { data: freshMaterials } = await materialsApi.getAll()
+          console.log(`🌐 Fetched ${freshMaterials.length} materials from API`)
 
           // 3. Update cache
-          await db.materials.clear(); // Clear old data
-          await db.materials.bulkAdd(freshMaterials);
-          console.log('✅ Materials cache updated');
+          await db.materials.clear() // Clear old data
+          await db.materials.bulkAdd(freshMaterials)
+          console.log('✅ Materials cache updated')
 
-          return freshMaterials;
+          return freshMaterials
         } catch (error) {
-          console.warn('Failed to fetch materials, using cache:', error);
-          return cachedMaterials;
+          console.warn('Failed to fetch materials, using cache:', error)
+          return cachedMaterials
         }
       }
 
       // Offline - return cached data
-      return cachedMaterials;
+      return cachedMaterials
     },
     staleTime: 24 * 60 * 60 * 1000, // 24 hours (materials rarely change)
     gcTime: 7 * 24 * 60 * 60 * 1000, // 7 days
     refetchOnWindowFocus: false, // Don't refetch on focus (stable data)
     refetchOnReconnect: true, // Do refetch on reconnect
-  });
+  })
 }
 
 /**
@@ -57,14 +57,14 @@ export function useMaterials() {
  */
 
 export function useMaterial(materialId: string | null) {
-  const { data: materials } = useMaterials();
+  const { data: materials } = useMaterials()
 
-  const material = materials?.find((m) => m.id === materialId) || null;
+  const material = materials?.find(m => m.id === materialId) || null
 
   return {
     data: material,
     isLoading: !materials,
-  };
+  }
 }
 
 /**
@@ -75,15 +75,14 @@ export function useMaterial(materialId: string | null) {
  */
 
 export function useMaterialsByIds(materialIds: string[]) {
-  const { data: allMaterials, ...rest } = useMaterials();
+  const { data: allMaterials, ...rest } = useMaterials()
 
-  const materials =
-    allMaterials?.filter((m) => materialIds.includes(m.id)) || [];
+  const materials = allMaterials?.filter(m => materialIds.includes(m.id)) || []
 
   return {
     data: materials,
     ...rest,
-  };
+  }
 }
 
 /**
@@ -94,13 +93,13 @@ export function useMaterialsByIds(materialIds: string[]) {
  */
 
 export function useMaterialsLookup() {
-  const { data: materials, ...rest } = useMaterials();
+  const { data: materials, ...rest } = useMaterials()
 
-  const lookup = new Map<string, Material>();
+  const lookup = new Map<string, Material>()
 
-  materials?.forEach((material) => {
-    lookup.set(material.id, material);
-  });
+  materials?.forEach(material => {
+    lookup.set(material.id, material)
+  })
 
   return {
     lookup,
@@ -108,7 +107,7 @@ export function useMaterialsLookup() {
     getMaterialName: (id: string) => lookup.get(id)?.name || 'Unknown',
     getMaterialUnit: (id: string) => lookup.get(id)?.unit || '',
     ...rest,
-  };
+  }
 }
 
 /**
@@ -118,20 +117,20 @@ export function useMaterialsLookup() {
  */
 
 export function useMaterialSearch(searchQuery: string) {
-  const { data: allMaterials, ...rest } = useMaterials();
+  const { data: allMaterials, ...rest } = useMaterials()
 
-  const query = searchQuery.toLowerCase().trim();
+  const query = searchQuery.toLowerCase().trim()
 
   const filteredMaterials = query
-    ? allMaterials?.filter((material) =>
+    ? allMaterials?.filter(material =>
         material.name.toLowerCase().includes(query)
       )
-    : allMaterials;
+    : allMaterials
 
   return {
     data: filteredMaterials || [],
     ...rest,
-  };
+  }
 }
 
 /**
@@ -142,16 +141,16 @@ export function useMaterialSearch(searchQuery: string) {
  */
 
 export function useMaterialsGrouped() {
-  const { data: materials, ...rest } = useMaterials();
+  const { data: materials, ...rest } = useMaterials()
 
   // Group materials by first letter for easier browsing
-  const grouped = new Map<string, Material[]>();
+  const grouped = new Map<string, Material[]>()
 
-  materials?.forEach((material) => {
-    const firstLetter = material.name[0].toUpperCase();
-    const existing = grouped.get(firstLetter) || [];
-    grouped.set(firstLetter, [...existing, material]);
-  });
+  materials?.forEach(material => {
+    const firstLetter = material.name[0].toUpperCase()
+    const existing = grouped.get(firstLetter) || []
+    grouped.set(firstLetter, [...existing, material])
+  })
 
   // Convert to sorted array
   const groupedArray = Array.from(grouped.entries())
@@ -159,10 +158,10 @@ export function useMaterialsGrouped() {
     .map(([letter, items]) => ({
       letter,
       materials: items.sort((a, b) => a.name.localeCompare(b.name)),
-    }));
+    }))
 
   return {
     data: groupedArray,
     ...rest,
-  };
+  }
 }

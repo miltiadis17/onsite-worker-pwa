@@ -1,5 +1,5 @@
-import { db } from './db';
-import { Job, JobStatus } from '@/types/job';
+import { db } from './db'
+import { Job, JobStatus } from '@/types/job'
 
 /**
  * Cache jobs from API to IndexedDB
@@ -8,11 +8,11 @@ import { Job, JobStatus } from '@/types/job';
  */
 export async function cacheJobs(jobs: Job[]): Promise<number> {
   try {
-    await db.jobs.bulkPut(jobs);
-    return jobs.length;
+    await db.jobs.bulkPut(jobs)
+    return jobs.length
   } catch (error) {
-    console.error('Error caching jobs:', error);
-    throw new Error('Failed to cache jobs');
+    console.error('Error caching jobs:', error)
+    throw new Error('Failed to cache jobs')
   }
 }
 
@@ -22,10 +22,10 @@ export async function cacheJobs(jobs: Job[]): Promise<number> {
  */
 export async function getCachedJobs(): Promise<Job[]> {
   try {
-    return await db.jobs.toArray();
+    return await db.jobs.toArray()
   } catch (error) {
-    console.error('Error fetching cached jobs:', error);
-    throw new Error('Failed to fetch cached jobs');
+    console.error('Error fetching cached jobs:', error)
+    throw new Error('Failed to fetch cached jobs')
   }
 }
 
@@ -36,10 +36,10 @@ export async function getCachedJobs(): Promise<Job[]> {
  */
 export async function getCachedJobById(id: string): Promise<Job | undefined> {
   try {
-    return await db.jobs.get(id);
+    return await db.jobs.get(id)
   } catch (error) {
-    console.error(`Error fetching job ${id}:`, error);
-    throw new Error('Failed to fetch job');
+    console.error(`Error fetching job ${id}:`, error)
+    throw new Error('Failed to fetch job')
   }
 }
 
@@ -50,10 +50,10 @@ export async function getCachedJobById(id: string): Promise<Job | undefined> {
  */
 export async function getJobsByMasterId(masterId: string): Promise<Job[]> {
   try {
-    return await db.jobs.where('masterId').equals(masterId).toArray();
+    return await db.jobs.where('masterId').equals(masterId).toArray()
   } catch (error) {
-    console.error(`Error fetching jobs for master ${masterId}:`, error);
-    throw new Error('Failed to fetch jobs by master');
+    console.error(`Error fetching jobs for master ${masterId}:`, error)
+    throw new Error('Failed to fetch jobs by master')
   }
 }
 
@@ -64,10 +64,10 @@ export async function getJobsByMasterId(masterId: string): Promise<Job[]> {
  */
 export async function getJobsByStatus(status: JobStatus): Promise<Job[]> {
   try {
-    return await db.jobs.where('status').equals(status).toArray();
+    return await db.jobs.where('status').equals(status).toArray()
   } catch (error) {
-    console.error(`Error fetching jobs with status ${status}:`, error);
-    throw new Error('Failed to fetch jobs by status');
+    console.error(`Error fetching jobs with status ${status}:`, error)
+    throw new Error('Failed to fetch jobs by status')
   }
 }
 
@@ -82,22 +82,22 @@ export async function updateJobStatus(
   status: JobStatus
 ): Promise<Job | undefined> {
   try {
-    const job = await db.jobs.get(id);
+    const job = await db.jobs.get(id)
     if (!job) {
-      return undefined;
+      return undefined
     }
 
     const updatedJob: Job = {
       ...job,
       status,
       updatedAt: Date.now(),
-    };
+    }
 
-    await db.jobs.put(updatedJob);
-    return updatedJob;
+    await db.jobs.put(updatedJob)
+    return updatedJob
   } catch (error) {
-    console.error(`Error updating job ${id} status:`, error);
-    throw new Error('Failed to update job status');
+    console.error(`Error updating job ${id} status:`, error)
+    throw new Error('Failed to update job status')
   }
 }
 
@@ -112,22 +112,22 @@ export async function updateJob(
   updates: Partial<Omit<Job, 'id'>>
 ): Promise<Job | undefined> {
   try {
-    const job = await db.jobs.get(id);
+    const job = await db.jobs.get(id)
     if (!job) {
-      return undefined;
+      return undefined
     }
 
     const updatedJob: Job = {
       ...job,
       ...updates,
       updatedAt: Date.now(),
-    };
+    }
 
-    await db.jobs.put(updatedJob);
-    return updatedJob;
+    await db.jobs.put(updatedJob)
+    return updatedJob
   } catch (error) {
-    console.error(`Error updating job ${id}:`, error);
-    throw new Error('Failed to update job');
+    console.error(`Error updating job ${id}:`, error)
+    throw new Error('Failed to update job')
   }
 }
 
@@ -145,10 +145,10 @@ export async function getJobsByDateRange(
     return await db.jobs
       .where('scheduledAt')
       .between(startDate, endDate, true, true)
-      .toArray();
+      .toArray()
   } catch (error) {
-    console.error('Error fetching jobs by date range:', error);
-    throw new Error('Failed to fetch jobs by date range');
+    console.error('Error fetching jobs by date range:', error)
+    throw new Error('Failed to fetch jobs by date range')
   }
 }
 
@@ -159,10 +159,10 @@ export async function getJobsByDateRange(
  */
 export async function deleteJob(id: string): Promise<void> {
   try {
-    await db.jobs.delete(id);
+    await db.jobs.delete(id)
   } catch (error) {
-    console.error(`Error deleting job ${id}:`, error);
-    throw new Error('Failed to delete job');
+    console.error(`Error deleting job ${id}:`, error)
+    throw new Error('Failed to delete job')
   }
 }
 
@@ -172,10 +172,10 @@ export async function deleteJob(id: string): Promise<void> {
  */
 export async function clearJobsCache(): Promise<void> {
   try {
-    await db.jobs.clear();
+    await db.jobs.clear()
   } catch (error) {
-    console.error('Error clearing jobs cache:', error);
-    throw new Error('Failed to clear jobs cache');
+    console.error('Error clearing jobs cache:', error)
+    throw new Error('Failed to clear jobs cache')
   }
 }
 
@@ -185,9 +185,9 @@ export async function clearJobsCache(): Promise<void> {
  */
 export async function getJobsCount(): Promise<number> {
   try {
-    return await db.jobs.count();
+    return await db.jobs.count()
   } catch (error) {
-    console.error('Error counting jobs:', error);
-    throw new Error('Failed to count jobs');
+    console.error('Error counting jobs:', error)
+    throw new Error('Failed to count jobs')
   }
 }

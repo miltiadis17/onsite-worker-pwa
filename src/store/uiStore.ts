@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from 'zustand'
 
 /**
  * UI Store
@@ -6,62 +6,58 @@ import { create } from 'zustand';
  * Manages UI-related state like modals, toasts, install prompts, etc.
  */
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
+export type ToastType = 'success' | 'error' | 'warning' | 'info'
 
 export interface Toast {
-  id: string;
-  type: ToastType;
-  message: string;
-  duration?: number; // milliseconds, default 3000
+  id: string
+  type: ToastType
+  message: string
+  duration?: number // milliseconds, default 3000
 }
 
 export interface Modal {
-  id: string;
-  component: string; // component name or type
-  props?: Record<string, any>;
+  id: string
+  component: string // component name or type
+  props?: Record<string, any>
 }
 
 interface UIState {
   // Toast notifications
-  toasts: Toast[];
+  toasts: Toast[]
 
   // Modals
-  modals: Modal[];
+  modals: Modal[]
 
   // PWA Install prompt
-  isInstallPromptVisible: boolean;
-  deferredPrompt: any | null; // BeforeInstallPromptEvent
+  isInstallPromptVisible: boolean
+  deferredPrompt: any | null // BeforeInstallPromptEvent
 
   // Loading states
-  globalLoading: boolean;
+  globalLoading: boolean
 
   // Online/Offline status
-  isOnline: boolean;
+  isOnline: boolean
 
   // Actions - Toasts
-  addToast: (
-    type: ToastType,
-    message: string,
-    duration?: number
-  ) => string;
-  removeToast: (id: string) => void;
-  clearToasts: () => void;
+  addToast: (type: ToastType, message: string, duration?: number) => string
+  removeToast: (id: string) => void
+  clearToasts: () => void
 
   // Actions - Modals
-  openModal: (component: string, props?: Record<string, any>) => string;
-  closeModal: (id: string) => void;
-  closeAllModals: () => void;
+  openModal: (component: string, props?: Record<string, any>) => string
+  closeModal: (id: string) => void
+  closeAllModals: () => void
 
   // Actions - PWA Install
-  showInstallPrompt: (deferredPrompt?: any) => void;
-  hideInstallPrompt: () => void;
-  setDeferredPrompt: (prompt: any) => void;
+  showInstallPrompt: (deferredPrompt?: any) => void
+  hideInstallPrompt: () => void
+  setDeferredPrompt: (prompt: any) => void
 
   // Actions - Loading
-  setGlobalLoading: (loading: boolean) => void;
+  setGlobalLoading: (loading: boolean) => void
 
   // Actions - Online status
-  setOnlineStatus: (isOnline: boolean) => void;
+  setOnlineStatus: (isOnline: boolean) => void
 }
 
 export const useUIStore = create<UIState>((set, get) => ({
@@ -75,98 +71,98 @@ export const useUIStore = create<UIState>((set, get) => ({
 
   // Toast actions
   addToast: (type, message, duration = 3000) => {
-    const id = `toast-${Date.now()}-${Math.random()}`;
-    const toast: Toast = { id, type, message, duration };
+    const id = `toast-${Date.now()}-${Math.random()}`
+    const toast: Toast = { id, type, message, duration }
 
-    set((state) => ({
+    set(state => ({
       toasts: [...state.toasts, toast],
-    }));
+    }))
 
     // Auto remove after duration
     if (duration > 0) {
       setTimeout(() => {
-        get().removeToast(id);
-      }, duration);
+        get().removeToast(id)
+      }, duration)
     }
 
-    return id;
+    return id
   },
 
-  removeToast: (id) => {
-    set((state) => ({
-      toasts: state.toasts.filter((toast) => toast.id !== id),
-    }));
+  removeToast: id => {
+    set(state => ({
+      toasts: state.toasts.filter(toast => toast.id !== id),
+    }))
   },
 
   clearToasts: () => {
-    set({ toasts: [] });
+    set({ toasts: [] })
   },
 
   // Modal actions
   openModal: (component, props) => {
-    const id = `modal-${Date.now()}-${Math.random()}`;
-    const modal: Modal = { id, component, props };
+    const id = `modal-${Date.now()}-${Math.random()}`
+    const modal: Modal = { id, component, props }
 
-    set((state) => ({
+    set(state => ({
       modals: [...state.modals, modal],
-    }));
+    }))
 
-    return id;
+    return id
   },
 
-  closeModal: (id) => {
-    set((state) => ({
-      modals: state.modals.filter((modal) => modal.id !== id),
-    }));
+  closeModal: id => {
+    set(state => ({
+      modals: state.modals.filter(modal => modal.id !== id),
+    }))
   },
 
   closeAllModals: () => {
-    set({ modals: [] });
+    set({ modals: [] })
   },
 
   // PWA Install actions
-  showInstallPrompt: (deferredPrompt) => {
+  showInstallPrompt: deferredPrompt => {
     set({
       isInstallPromptVisible: true,
       deferredPrompt: deferredPrompt || get().deferredPrompt,
-    });
+    })
   },
 
   hideInstallPrompt: () => {
-    set({ isInstallPromptVisible: false });
+    set({ isInstallPromptVisible: false })
   },
 
-  setDeferredPrompt: (prompt) => {
-    set({ deferredPrompt: prompt });
+  setDeferredPrompt: prompt => {
+    set({ deferredPrompt: prompt })
   },
 
   // Loading actions
-  setGlobalLoading: (loading) => {
-    set({ globalLoading: loading });
+  setGlobalLoading: loading => {
+    set({ globalLoading: loading })
   },
 
   // Online status actions
-  setOnlineStatus: (isOnline) => {
-    set({ isOnline });
+  setOnlineStatus: isOnline => {
+    set({ isOnline })
   },
-}));
+}))
 
 // Selectors
-export const selectToasts = (state: UIState) => state.toasts;
-export const selectModals = (state: UIState) => state.modals;
+export const selectToasts = (state: UIState) => state.toasts
+export const selectModals = (state: UIState) => state.modals
 export const selectIsInstallPromptVisible = (state: UIState) =>
-  state.isInstallPromptVisible;
-export const selectGlobalLoading = (state: UIState) => state.globalLoading;
-export const selectIsOnline = (state: UIState) => state.isOnline;
-export const selectHasModals = (state: UIState) => state.modals.length > 0;
-export const selectHasToasts = (state: UIState) => state.toasts.length > 0;
+  state.isInstallPromptVisible
+export const selectGlobalLoading = (state: UIState) => state.globalLoading
+export const selectIsOnline = (state: UIState) => state.isOnline
+export const selectHasModals = (state: UIState) => state.modals.length > 0
+export const selectHasToasts = (state: UIState) => state.toasts.length > 0
 
 // Convenience action creators (can be used outside components)
 export const showSuccessToast = (message: string) =>
-  useUIStore.getState().addToast('success', message);
+  useUIStore.getState().addToast('success', message)
 export const showErrorToast = (message: string) =>
-  useUIStore.getState().addToast('error', message);
+  useUIStore.getState().addToast('error', message)
 export const showWarningToast = (message: string) =>
-  useUIStore.getState().addToast('warning', message);
+  useUIStore.getState().addToast('warning', message)
 export const showInfoToast = (message: string) =>
-  useUIStore.getState().addToast('info', message);
+  useUIStore.getState().addToast('info', message)

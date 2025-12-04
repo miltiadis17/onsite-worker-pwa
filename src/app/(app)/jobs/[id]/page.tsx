@@ -1,8 +1,17 @@
-export default function JobDetailPage({ params }: { params: { id: string } }) {
+'use client'
+
+import { JobDetails } from '@/components/jobs/JobDetails'
+
+interface JobDetailPageProps {
+  params: {
+    id: string
+  }
+}
+
+export default function JobDetailPage({ params }: JobDetailPageProps) {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Job Details</h1>
-      <p className="text-muted-foreground">Job ID: {params.id}</p>
+    <div className="container mx-auto p-4 max-w-4xl">
+      <JobDetails jobId={params.id} />
     </div>
-  );
+  )
 }
